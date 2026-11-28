@@ -1572,6 +1572,126 @@
           ]
         }
       ]
+    },
+    "codeControl": {
+      "softwareSystemId": "f03abf9f-7aab-440e-9df2-c5c726971001",
+      "importedAt": "2026-11-28T23:27:10.000Z"
+    }
+  },
+  {
+    "id": "code-review-agents",
+    "name": "Code Review Agents",
+    "description": "Code Review Agents (from Code Control)",
+    "githubOrg": "trouthouse-tech",
+    "repos": [
+      {
+        "repoType": "storage-express",
+        "repoName": "code-review-agents-storage-express-server",
+        "role": "storage",
+        "defaultApiPort": 3109,
+        "healthPath": "/api/storage/health"
+      },
+      {
+        "repoType": "express",
+        "repoName": "code-review-agents-express-server",
+        "role": "express",
+        "defaultApiPort": 3110,
+        "healthPath": "/api/health"
+      },
+      {
+        "repoType": "nextjs",
+        "repoName": "code-review-agents-web",
+        "role": "web",
+        "defaultWebPortStart": 3111
+      },
+      {
+        "repoType": "express",
+        "repoName": "code-review-agents-express-dispatcher-server",
+        "role": "dispatcher",
+        "defaultApiPort": 3112,
+        "healthPath": "/api/health",
+        "githubOrg": "Luckee-Core"
+      },
+      {
+        "repoType": "nextjs",
+        "repoName": "code-review-agents-dispatcher-web",
+        "role": "dispatcher-web",
+        "defaultWebPortStart": 3113,
+        "githubOrg": "Luckee-Core"
+      }
+    ],
+    "localDatabase": {
+      "kind": "postgres",
+      "databaseName": "code_review_agents",
+      "migrationsDir": "migrations",
+      "envRepo": "storage-express",
+      "postgres": {
+        "host": "127.0.0.1",
+        "port": 5432,
+        "formula": "postgresql@16",
+        "installCommand": "brew install postgresql@16",
+        "startCommand": "brew services start postgresql@16",
+        "stopCommand": "brew services stop postgresql@16"
+      },
+      "migrationFiles": [
+        "001_extensions.sql",
+        "002_dispatcher_exposed_endpoints.sql",
+        "003_create_review_agents.sql",
+        "004_create_review_assignments.sql",
+        "005_create_review_runs.sql",
+        "006_create_review_run_items.sql",
+        "007_create_review_run_events.sql",
+        "008_create_review_assignment_commit_cursors.sql",
+        "009_create_review_assignment_pull_request_cursors.sql",
+        "010_create_review_run_item_findings.sql",
+        "011_create_review_run_convention_suggestions.sql",
+        "012_create_review_requests.sql",
+        "013_create_review_responses.sql",
+        "014_create_review_exchanges.sql"
+      ],
+      "expectedTables": [
+        "dispatcher_exposed_endpoints",
+        "review_agents",
+        "review_assignments",
+        "review_runs",
+        "review_run_items",
+        "review_run_events",
+        "review_assignment_commit_cursors",
+        "review_assignment_pull_request_cursors",
+        "review_run_item_findings",
+        "review_run_convention_suggestions",
+        "review_requests",
+        "review_responses",
+        "review_exchanges"
+      ]
+    },
+    "dataPlane": {
+      "modeKey": "CANONICAL_DATA_ACCESS_MODE",
+      "options": [
+        {
+          "id": "direct",
+          "label": "Direct storage",
+          "value": "direct",
+          "keys": [
+            "STORAGE_URL",
+            "STORAGE_SECRET"
+          ]
+        },
+        {
+          "id": "gateway",
+          "label": "Studio gateway",
+          "value": "gateway",
+          "keys": [
+            "MAIN_GATEWAY_URL",
+            "MAIN_GATEWAY_PROJECT_ID",
+            "DISPATCHER_GATE_SECRET"
+          ]
+        }
+      ]
+    },
+    "codeControl": {
+      "softwareSystemId": "a2d5ecdc-ac4a-4b42-b281-520c8a91a8d9",
+      "importedAt": "2026-11-28T23:26:30.547Z"
     }
   }
 ]

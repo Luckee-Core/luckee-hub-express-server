@@ -35,6 +35,7 @@ export {
 } from './write-project-workspace-file';
 export type { WriteProjectWorkspaceFileResult } from './write-project-workspace-file';
 export { readRegistry } from './read-registry';
+export { writeRegistry } from './write-registry';
 export * from './port-probes';
 export {
   findExpressApiPort,

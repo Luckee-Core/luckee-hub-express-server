@@ -34,7 +34,7 @@ Example:
 
 1. Requires `luckeeParent` (400 if unset).
 2. Creates `{luckeeParent}/luckee` and `{luckeeParent}/luckee/{projectId}`.
-3. Clones each registry repo from `Luckee-Core` (or `githubOrg` override).
+3. Clones each registry repo from `Luckee-Core` (or the project's `githubOrg`, or the repo row's own `githubOrg`). The first repo of each type uses the typed folder (`webDir`, `expressDir`, `storageExpressDir`); any further repo of that type (dispatcher, dispatcher-web) clones beside it at `{projectRoot}/{repoName}` and is saved in `hub.local.json` `repoDirs` (the `dispatcher` role also sets `dispatcherDir`).
 4. Writes `{projectId}.code-workspace` in the project folder with relative repo folder paths (Express, then Next.js). Skips when the file already exists so hand-edited workspaces are preserved.
 5. Writes `hub.local.json` project paths (`webDir`, `expressDir`, `workspaceFile`) before install (so failed install still leaves `cloned` status).
 6. Runs `npm install --loglevel verbose` in each repo using the same `nvmSh` prefix as embedded terminals.

@@ -57,6 +57,8 @@ export type ProjectRegistryRepoEntry = {
   defaultApiPort?: number;
   defaultWebPortStart?: number;
   healthPath?: string;
+  /** Override the project's GitHub org for this one repo (Code Control projects can span orgs). */
+  githubOrg?: string;
 };
 
 export type ExpressEnvRegistryConfig = {
@@ -76,6 +78,11 @@ export type ProjectRegistryEntry = {
   supabase?: SupabaseConfig;
   expressEnv?: ExpressEnvRegistryConfig;
   dataPlane?: DataPlaneConfig;
+  /** Set when the entry was imported from Code Control (Add from Code Control). */
+  codeControl?: {
+    softwareSystemId: string;
+    importedAt: string;
+  };
 };
 
 export type HubProjectRepo = {

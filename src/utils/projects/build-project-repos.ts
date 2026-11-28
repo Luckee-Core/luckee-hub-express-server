@@ -60,7 +60,7 @@ export const buildProjectRepos = (
       repoType: repo.repoType,
       role: repo.role,
       repoName: repo.repoName,
-      repoUrl: toGithubRepoUrl(projectGithubOrg, repo.repoName),
+      repoUrl: toGithubRepoUrl(repo.githubOrg ?? projectGithubOrg, repo.repoName),
       localDir,
       dirExists: localDir ? dirExists(localDir) : undefined,
       depsInstalled: localDir

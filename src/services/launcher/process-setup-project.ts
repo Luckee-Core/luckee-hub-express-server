@@ -5,6 +5,7 @@ import type {
   HubLocalConfig,
   ProjectLocalEntry,
   ProjectRegistryEntry,
+  ProjectRegistryRepoEntry,
 } from '../../services/projects/types';
 import { writeJobFile } from '../terminals/write-job-file';
 import type { LauncherJobFile } from '../terminals/write-job-file';
@@ -43,6 +44,8 @@ export type SetupProjectPaths = {
   expressDir?: string;
   storageExpressDir?: string;
   workspaceFile?: string;
+  repoDirs?: Record<string, string>;
+  dispatcherDir?: string;
 };
 
 const upsertProjectLocalEntry = (
@@ -59,6 +62,10 @@ const upsertProjectLocalEntry = (
     ...(paths.expressDir ? { expressDir: paths.expressDir } : {}),
     ...(paths.storageExpressDir ? { storageExpressDir: paths.storageExpressDir } : {}),
     ...(paths.workspaceFile ? { workspaceFile: paths.workspaceFile } : {}),
+    ...(paths.repoDirs && Object.keys(paths.repoDirs).length > 0
+      ? { repoDirs: { ...existing.repoDirs, ...paths.repoDirs } }
+      : {}),
+    ...(paths.dispatcherDir ? { dispatcherDir: paths.dispatcherDir } : {}),
     ...(webPortStart !== undefined ? { webPortStart } : {}),
   };
 
@@ -71,17 +78,46 @@ const upsertProjectLocalEntry = (
   };
 };
 
+/**
+ * Folder for one registry repo. The first repo of each type keeps the typed path
+ * (webDir / expressDir / storageExpressDir); any other repo of that type, such as a
+ * dispatcher or dispatcher-web, clones beside it as `{projectRoot}/{repoName}`.
+ */
 const resolveRepoDir = (
-  paths: SetupProjectPaths,
-  repoType: 'express' | 'nextjs' | 'storage-express',
-): string | undefined => {
-  if (repoType === 'express') {
-    return paths.expressDir;
+  paths: ResolvedSetupPaths,
+  registry: ProjectRegistryEntry,
+  repo: ProjectRegistryRepoEntry,
+): string => {
+  const primary = registry.repos.find((candidate) => candidate.repoType === repo.repoType);
+  if (primary?.repoName === repo.repoName) {
+    const typed =
+      repo.repoType === 'express'
+        ? paths.expressDir
+        : repo.repoType === 'storage-express'
+          ? paths.storageExpressDir
+          : paths.webDir;
+    if (typed) {
+      return typed;
+    }
   }
-  if (repoType === 'storage-express') {
-    return paths.storageExpressDir;
+  return path.join(paths.projectRoot, repo.repoName);
+};
+
+/**
+ * hub.local.json `repoDirs` for repos that are not the first of their type.
+ */
+const buildExtraRepoDirs = (
+  paths: ResolvedSetupPaths,
+  registry: ProjectRegistryEntry,
+): Record<string, string> => {
+  const extra: Record<string, string> = {};
+  for (const repo of registry.repos) {
+    const primary = registry.repos.find((candidate) => candidate.repoType === repo.repoType);
+    if (primary?.repoName !== repo.repoName) {
+      extra[repo.repoName] = resolveRepoDir(paths, registry, repo);
+    }
   }
-  return paths.webDir;
+  return extra;
 };
 
 type ResolvedSetupPaths = SetupProjectPaths & {
@@ -189,6 +225,17 @@ const resolveSetupPaths = (
   };
 };
 
+/**
+ * Folder of the project's dispatcher repo, when the registry lists one.
+ */
+const dispatcherDirFor = (
+  paths: ResolvedSetupPaths,
+  registry: ProjectRegistryEntry,
+): string | undefined => {
+  const dispatcher = registry.repos.find((repo) => repo.role === 'dispatcher');
+  return dispatcher ? resolveRepoDir(paths, registry, dispatcher) : undefined;
+};
+
 const runSetupJob = async (
   jobId: string,
   projectId: string,
@@ -239,15 +286,12 @@ const runSetupJob = async (
 
     for (const repo of registry.repos) {
       const stepId = getSetupCloneStepId(repo.repoName);
-      const destDir = resolveRepoDir(paths, repo.repoType);
-      if (!destDir) {
-        throw new Error(`Unsupported repo type for ${repo.repoName}`);
-      }
+      const destDir = resolveRepoDir(paths, registry, repo);
 
       debugLog.write(`🚀 [launcher.processSetupProject] Cloning ${repo.repoName} into ${destDir}`);
       publishStep(stepId, { status: 'running' }, `Cloning ${repo.repoName}...`);
 
-      const repoUrl = toGithubRepoUrl(projectGithubOrg, repo.repoName);
+      const repoUrl = toGithubRepoUrl(repo.githubOrg ?? projectGithubOrg, repo.repoName);
       if (!repoUrl) {
         throw new Error(`Missing repo URL for ${repo.repoName}`);
       }
@@ -300,6 +344,8 @@ const runSetupJob = async (
           expressDir: paths.expressDir,
           storageExpressDir: paths.storageExpressDir,
           workspaceFile,
+          repoDirs: buildExtraRepoDirs(paths, registry),
+          dispatcherDir: dispatcherDirFor(paths, registry),
         },
         webPortStart,
       ),
@@ -307,10 +353,7 @@ const runSetupJob = async (
 
     for (const repo of registry.repos) {
       const stepId = getSetupInstallStepId(repo.repoName);
-      const destDir = resolveRepoDir(paths, repo.repoType);
-      if (!destDir) {
-        throw new Error(`Unsupported repo type for ${repo.repoName}`);
-      }
+      const destDir = resolveRepoDir(paths, registry, repo);
 
       debugLog.write(`🚀 [launcher.processSetupProject] install dependencies in ${destDir}`);
       publishStep(stepId, { status: 'running' }, `Installing dependencies in ${repo.repoName}...`);
@@ -364,6 +407,8 @@ const runSetupJob = async (
             webDir: paths.webDir,
             expressDir: paths.expressDir,
             storageExpressDir: paths.storageExpressDir,
+            repoDirs: buildExtraRepoDirs(paths, registry),
+            dispatcherDir: dispatcherDirFor(paths, registry),
             workspaceFile: paths.workspaceFile ?? resolveProjectWorkspaceFilePath(paths.projectRoot, projectId),
           },
           webPortStart,
