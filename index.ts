@@ -27,10 +27,12 @@ import {
   killAllSessions,
 } from './src/services/terminals';
 import { createSystemMetricsRouter } from './src/services/system-metrics';
+import { createCodeControlCatalogRouter } from './src/services/code-control-catalog';
 app.use('/api/system-metrics', createSystemMetricsRouter());
 
 app.use('/api/projects', createProjectsRouter());
 app.use('/api/launcher', createLauncherRouter());
+app.use('/api/code-control', createCodeControlCatalogRouter());
 app.use('/api/terminals', createTerminalsRouter());
 
 // Launch links: open a project at a path on its live port, starting it if needed (ADR 035)

@@ -30,6 +30,7 @@ ADRs for **luckee-hub-express-server** (forked from express-server-template).
 22. [022 – Scheduler worker log terminals](./022-scheduler-worker-log-terminals.md) — `tail -F` PTYs from local-scheduler `/api/workers`.
 34. [034 – Integrations platform (Hub registry Phase 0)](./034-integrations-platform-hub.md) — integration-manager, on-device-express-dispatcher, MISLM storage ports.
 35. [035 – Launch links](./035-launch-links.md) — `GET /launch/:projectId?path=` opens a project at its live web port, starting API/Web first if needed.
+36. [036 – Add from Code Control](./036-add-from-code-control.md) — Import a Code Control software system (repos, ports, migrations) into the registry through the main gateway.
 
 ## How to use
 
