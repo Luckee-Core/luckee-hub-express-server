@@ -1,8 +1,6 @@
 {
   "startedByHub": [],
   "activeConsumers": [
-    "speech-therapy-tracker",
-    "my-vercel-analytics",
-    "code-control"
+    "speech-therapy-tracker"
   ]
 }

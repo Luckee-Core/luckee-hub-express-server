@@ -1,6 +1,11 @@
 {
   "favoriteProjectIds": [
     "code-control",
+    "my-bookkeeping-agent",
+    "my-gmail-manager",
+    "my-health",
+    "my-ops-tracker",
+    "my-vercel-analytics",
     "on-device-dispatcher",
     "speech-therapy-tracker"
   ],
