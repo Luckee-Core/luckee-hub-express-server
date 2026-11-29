@@ -1,0 +1,149 @@
+{
+  "projectId": "on-device-express-dispatcher",
+  "updatedAt": "2026-11-29",
+  "tagline": "The studio's app-to-app gateway on port 3115: one app's API calls another app's API through a storage-backed catalog of exposed endpoints.",
+  "summary": [
+    "The main gateway (3010) carries each product's own traffic — its web app reaching its own API and storage. The express gateway (3115) carries traffic between products: when my-ops-tracker's API needs estimate-and-proposals, it calls `http://127.0.0.1:3115/estimate-and-proposals/api/...` with the express gateway's own `x-dispatcher-gate-secret`.",
+    "Each allowed path is a row in `express_dispatcher_exposed_endpoints` in its storage (3114, Postgres `on_device_express_dispatcher`); `:param` segments are supported. A row's `service_id` picks the upstream — usually the target project's dispatcher, which receives that project's gate secret and checks its own catalog. If the project dispatcher isn't running, the express gateway asks the main gateway to start it and retries once."
+  ],
+  "audience": [
+    "You run several Luckee apps on the studio Mac and one app's API needs another app's data.",
+    "You want cross-app calls to be explicit, listed and separately secured from each app's own traffic."
+  ],
+  "notFor": [
+    "A product web app reaching its own API — that goes through the main gateway (3010).",
+    "Internet-facing traffic — the gateway binds to loopback."
+  ],
+  "capabilities": [
+    {
+      "title": "Storage-backed catalog",
+      "detail": "`express_dispatcher_exposed_endpoints` (method + full gateway path), reloaded every `EXPRESS_GATEWAY_CATALOG_REFRESH_MS` (30s)."
+    },
+    {
+      "title": "`:param` routes",
+      "detail": "`/estimate-and-proposals/api/data/estimates/:id` matches one segment; literal rows win."
+    },
+    {
+      "title": "Project dispatcher upstreams",
+      "detail": "`EXPRESS_GATEWAY_UPSTREAM_{SERVICE_ID}` plus `EXPRESS_GATEWAY_UPSTREAM_GATE_SECRET_{SERVICE_ID}`; starts a stopped dispatcher through the main gateway admin API."
+    },
+    {
+      "title": "Admin web",
+      "detail": "Lists exposed endpoints per project (`GET /api/catalog/projects/:projectId/exposed-endpoints`)."
+    }
+  ],
+  "components": [
+    {
+      "repoName": "on-device-express-dispatcher-express-server",
+      "name": "Express gateway",
+      "stack": "Express + TypeScript",
+      "runsOn": "Studio Mac, port 3115, bound to `127.0.0.1`",
+      "owns": "Gate secret check, exposure cache, proxy to upstreams, asking the main gateway to start stopped project dispatchers.",
+      "doesNotOwn": "Product data or service lifecycles — the main gateway and project dispatchers own those.",
+      "inHub": true
+    },
+    {
+      "repoName": "on-device-express-dispatcher-storage-express-server",
+      "name": "Express gateway storage",
+      "stack": "Express + TypeScript, `pg`",
+      "runsOn": "Studio Mac, port 3114, bound to `127.0.0.1`",
+      "owns": "`on_device_express_dispatcher` Postgres and the exposed endpoints catalog (invoke API with `x-storage-secret`).",
+      "doesNotOwn": "Proxying — it only stores the catalog.",
+      "inHub": true
+    },
+    {
+      "repoName": "on-device-express-dispatcher-web",
+      "name": "Express gateway admin",
+      "stack": "Next.js",
+      "runsOn": "Studio Mac, port 3116",
+      "owns": "Read-only view of exposed endpoints per project.",
+      "doesNotOwn": "Editing the catalog (add a storage migration).",
+      "inHub": true
+    }
+  ],
+  "dataFlow": [
+    "my-ops-tracker's API sends `POST http://127.0.0.1:3115/estimate-and-proposals/api/data/estimates` with the express gateway's gate secret.",
+    "The express gateway matches method + path against its cached catalog (from storage 3114), swaps in estimate-and-proposals' gate secret and forwards `/api/data/estimates` to the E&P dispatcher (3085).",
+    "If 3085 isn't listening, the express gateway calls the main gateway's `POST /api/dispatcher/services/estimate-and-proposals-dispatcher/start` and retries once.",
+    "The E&P dispatcher checks its own `dispatcher_exposed_endpoints`, starts E&P storage/API if needed, and returns the response unchanged."
+  ],
+  "trust": [
+    {
+      "title": "Callers",
+      "detail": "Send the express gateway's `DISPATCHER_GATE_SECRET`; the main gateway's secret is not accepted here."
+    },
+    {
+      "title": "Project dispatchers",
+      "detail": "Receive their own gate secret from the express gateway `.env` and still enforce their own catalog."
+    },
+    {
+      "title": "Main gateway admin",
+      "detail": "The express gateway holds `DISPATCHER_INFRA_ADMIN_SECRET` only to start stopped project dispatchers."
+    }
+  ],
+  "commonTasks": [
+    {
+      "title": "Expose another app's endpoint",
+      "when": "One app's API needs a route from another app.",
+      "steps": [
+        "Add a storage migration inserting a row into `express_dispatcher_exposed_endpoints` (full gateway path, method, `service_id`).",
+        "Make sure the same path (without the project prefix) is enabled in the target project's `dispatcher_exposed_endpoints`.",
+        "For a new `service_id`, set `EXPRESS_GATEWAY_UPSTREAM_{SERVICE_ID}` (and `..._GATE_SECRET_{SERVICE_ID}` for a project dispatcher) in the gateway `.env`.",
+        "Run `npm run db:apply-migrations` in storage; the gateway picks it up within 30s."
+      ]
+    },
+    {
+      "title": "Call it from an app",
+      "when": "Wiring a consumer.",
+      "steps": [
+        "Set `EXPRESS_GATEWAY_URL=http://127.0.0.1:3115` and `EXPRESS_GATEWAY_GATE_SECRET` (= gateway `DISPATCHER_GATE_SECRET`) in the consumer API `.env`.",
+        "Request `{EXPRESS_GATEWAY_URL}/{projectId}/api/...` with header `x-dispatcher-gate-secret`."
+      ]
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "404 Not Found from 3115",
+      "fix": "No enabled catalog row for that method + path; check `GET /api/catalog/projects/{projectId}/exposed-endpoints` and wait for the 30s refresh."
+    },
+    {
+      "symptom": "401 Unauthorized from 3115",
+      "fix": "Caller sent the wrong secret — it must be the express gateway's `DISPATCHER_GATE_SECRET`, not the main gateway's."
+    },
+    {
+      "symptom": "401 from the project dispatcher",
+      "fix": "`EXPRESS_GATEWAY_UPSTREAM_GATE_SECRET_{SERVICE_ID}` must equal the main gateway's `{PRODUCT}_DISPATCHER_GATE_SECRET`."
+    },
+    {
+      "symptom": "503 No upstream configured",
+      "fix": "Add `EXPRESS_GATEWAY_UPSTREAM_{SERVICE_ID}` to the gateway `.env` and restart it."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Main gateway",
+      "definition": "on-device-dispatcher on 3010; each product's own traffic and all service lifecycles."
+    },
+    {
+      "term": "Express gateway",
+      "definition": "This project on 3115; traffic from one product's API to another product's API."
+    },
+    {
+      "term": "Exposed endpoint",
+      "definition": "A catalog row allowing one method + gateway path through the express gateway."
+    }
+  ],
+  "hubNotes": [
+    "Run storage (3114) before the gateway (3115); the gateway loads its catalog from storage at startup and every 30s."
+  ],
+  "links": [
+    {
+      "label": "Gateway ADR",
+      "path": "on-device-express-dispatcher-express-server/.cursor/architecture/008-express-main-gateway.md"
+    },
+    {
+      "label": "Storage ADR",
+      "path": "on-device-express-dispatcher-storage-express-server/.cursor/architecture/008-express-gateway-exposed-endpoints-storage.md"
+    }
+  ]
+}
