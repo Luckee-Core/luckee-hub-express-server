@@ -1,17 +1,17 @@
 {
   "projectId": "on-device-express-dispatcher",
   "updatedAt": "2026-11-29",
-  "tagline": "The studio's app-to-app gateway on port 3115: one app's API calls another app's API through a storage-backed catalog of exposed endpoints.",
+  "tagline": "The studio's gateway for Express API traffic on port 3115: product web apps reach their own API, and product APIs reach each other, through a storage-backed catalog of exposed endpoints.",
   "summary": [
-    "The main gateway (3010) carries each product's own traffic — its web app reaching its own API and storage. The express gateway (3115) carries traffic between products: when my-ops-tracker's API needs estimate-and-proposals, it calls `http://127.0.0.1:3115/estimate-and-proposals/api/...` with the express gateway's own `x-dispatcher-gate-secret`.",
+    "The express gateway (3115) is how anything reaches a product's Express API: my-ops-tracker's web reaches the my-ops-tracker API through it, and my-ops-tracker's API reaches estimate-and-proposals through it. Callers send `http://127.0.0.1:3115/<project-id>/api/...` with the express gateway's own `x-dispatcher-gate-secret`. The main gateway (3010) carries storage traffic and owns service lifecycles.",
     "Each allowed path is a row in `express_dispatcher_exposed_endpoints` in its storage (3114, Postgres `on_device_express_dispatcher`); `:param` segments are supported. A row's `service_id` picks the upstream — usually the target project's dispatcher, which receives that project's gate secret and checks its own catalog. If the project dispatcher isn't running, the express gateway asks the main gateway to start it and retries once."
   ],
   "audience": [
-    "You run several Luckee apps on the studio Mac and one app's API needs another app's data.",
-    "You want cross-app calls to be explicit, listed and separately secured from each app's own traffic."
+    "You run several Luckee apps on the studio Mac and want their Express APIs started on demand instead of by hand.",
+    "One app's API needs another app's data, and you want those calls explicit, listed and separately secured."
   ],
   "notFor": [
-    "A product web app reaching its own API — that goes through the main gateway (3010).",
+    "Storage traffic — Express APIs reach their storage through the main gateway (3010).",
     "Internet-facing traffic — the gateway binds to loopback."
   ],
   "capabilities": [
@@ -122,11 +122,11 @@
   "glossary": [
     {
       "term": "Main gateway",
-      "definition": "on-device-dispatcher on 3010; each product's own traffic and all service lifecycles."
+      "definition": "on-device-dispatcher on 3010; storage traffic and all service lifecycles."
     },
     {
       "term": "Express gateway",
-      "definition": "This project on 3115; traffic from one product's API to another product's API."
+      "definition": "This project on 3115; all traffic to product Express APIs (own web → API, and API → another app's API)."
     },
     {
       "term": "Exposed endpoint",
