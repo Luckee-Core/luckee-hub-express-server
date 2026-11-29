@@ -1693,5 +1693,53 @@
       "softwareSystemId": "a2d5ecdc-ac4a-4b42-b281-520c8a91a8d9",
       "importedAt": "2026-11-28T23:26:30.547Z"
     }
+  },
+  {
+    "id": "on-device-express-dispatcher",
+    "name": "On-device express gateway",
+    "description": "App-to-app gateway on 3115: one app's API calls another app's API (e.g. my-ops-tracker → estimate-and-proposals) through a storage-backed catalog of exposed endpoints",
+    "repos": [
+      {
+        "repoType": "storage-express",
+        "repoName": "on-device-express-dispatcher-storage-express-server",
+        "defaultApiPort": 3114,
+        "healthPath": "/api/storage/health",
+        "role": "storage"
+      },
+      {
+        "repoType": "express",
+        "repoName": "on-device-express-dispatcher-express-server",
+        "defaultApiPort": 3115,
+        "healthPath": "/api/health",
+        "role": "express"
+      },
+      {
+        "repoType": "nextjs",
+        "repoName": "on-device-express-dispatcher-web",
+        "defaultWebPortStart": 3116,
+        "role": "dispatcher-web"
+      }
+    ],
+    "localDatabase": {
+      "kind": "postgres",
+      "databaseName": "on_device_express_dispatcher",
+      "migrationsDir": "migrations",
+      "migrationFiles": [
+        "001_express_dispatcher_exposed_endpoints.sql",
+        "002_expose_estimate_and_proposals.sql"
+      ],
+      "expectedTables": [
+        "express_dispatcher_exposed_endpoints"
+      ],
+      "envRepo": "storage-express",
+      "postgres": {
+        "host": "127.0.0.1",
+        "port": 5432,
+        "formula": "postgresql@16",
+        "installCommand": "brew install postgresql@16",
+        "startCommand": "brew services start postgresql@16",
+        "stopCommand": "brew services stop postgresql@16"
+      }
+    }
   }
 ]
