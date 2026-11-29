@@ -102,7 +102,7 @@
       "webDir": "/Users/matthewruiz/github/finances-manager/finances-manager-web",
       "expressDir": "/Users/matthewruiz/github/finances-manager/finances-manager-express-server",
       "storageExpressDir": "/Users/matthewruiz/github/finances-manager/finances-manager-storage-express-server",
-      "webPortStart": 3093
+      "webPortStart": 3094
     },
     "integration-manager": {
       "enabled": true,
@@ -113,11 +113,10 @@
     },
     "on-device-express-dispatcher": {
       "enabled": true,
-      "webDir": "/Users/matthewruiz/github/on-device-dispatcher/on-device-express-dispatcher-web",
-      "expressDir": "/Users/matthewruiz/github/on-device-dispatcher/on-device-express-dispatcher-express-server",
-      "storageExpressDir": "/Users/matthewruiz/github/on-device-dispatcher/on-device-express-dispatcher-storage-express-server",
-      "webPortStart": 3103,
-      "_comment": "Gateway Postgres (express_gateway) lives on dispatcher Express; storage-express repo may be added later for remote CRUD."
+      "webDir": "/Users/matthewruiz/luckee/on-device-express-dispatcher/on-device-express-dispatcher-web",
+      "expressDir": "/Users/matthewruiz/luckee/on-device-express-dispatcher/on-device-express-dispatcher-express-server",
+      "storageExpressDir": "/Users/matthewruiz/luckee/on-device-express-dispatcher/on-device-express-dispatcher-storage-express-server",
+      "webPortStart": 3116
     },
     "personal-finances": {
       "enabled": true,
@@ -261,7 +260,7 @@
       "webDir": "/Users/matthewruiz/github/estimate-and-proposals/estimate-and-proposals-web",
       "expressDir": "/Users/matthewruiz/github/estimate-and-proposals/estimate-and-proposals-express-server",
       "storageExpressDir": "/Users/matthewruiz/github/estimate-and-proposals/estimate-and-proposals-storage-express-server",
-      "webPortStart": 3096
+      "webPortStart": 3088
     },
     "env-vault": {
       "enabled": true,
@@ -279,13 +278,6 @@
         "conventions-manager-dispatcher-web": "/Users/matthewruiz/github/conventions-manager/conventions-manager-dispatcher-web"
       },
       "webPortStart": 3106
-    },
-    "on-device-express-dispatcher": {
-      "enabled": true,
-      "webDir": "/Users/matthewruiz/luckee/on-device-express-dispatcher/on-device-express-dispatcher-web",
-      "expressDir": "/Users/matthewruiz/luckee/on-device-express-dispatcher/on-device-express-dispatcher-express-server",
-      "storageExpressDir": "/Users/matthewruiz/luckee/on-device-express-dispatcher/on-device-express-dispatcher-storage-express-server",
-      "webPortStart": 3116
     }
   }
 }

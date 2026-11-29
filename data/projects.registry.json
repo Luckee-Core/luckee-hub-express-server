@@ -1105,7 +1105,7 @@
       {
         "repoType": "storage-express",
         "repoName": "finances-manager-storage-express-server",
-        "defaultApiPort": 3091,
+        "defaultApiPort": 3093,
         "healthPath": "/api/storage/health",
         "role": "storage"
       },
@@ -1119,14 +1119,14 @@
       {
         "repoType": "nextjs",
         "repoName": "finances-manager-web",
-        "defaultWebPortStart": 3093,
+        "defaultWebPortStart": 3094,
         "role": "web"
       },
       {
         "repoType": "express",
         "repoName": "finances-manager-dispatcher-express-server",
         "role": "dispatcher",
-        "defaultApiPort": 3090,
+        "defaultApiPort": 3096,
         "healthPath": "/api/health"
       }
     ],
@@ -1196,29 +1196,35 @@
       {
         "repoType": "storage-express",
         "repoName": "estimate-and-proposals-storage-express-server",
-        "defaultApiPort": 3094,
+        "defaultApiPort": 3081,
         "healthPath": "/api/storage/health",
         "role": "storage"
       },
       {
         "repoType": "express",
         "repoName": "estimate-and-proposals-express-server",
-        "defaultApiPort": 3095,
+        "defaultApiPort": 3082,
         "healthPath": "/api/health",
         "role": "express"
       },
       {
         "repoType": "nextjs",
         "repoName": "estimate-and-proposals-web",
-        "defaultWebPortStart": 3096,
+        "defaultWebPortStart": 3088,
         "role": "web"
       },
       {
         "repoType": "express",
-        "repoName": "estimate-and-proposals-express-dispatcher-server",
+        "repoName": "estimate-and-proposals-dispatcher-express-server",
         "role": "dispatcher",
-        "defaultApiPort": 3093,
+        "defaultApiPort": 3085,
         "healthPath": "/api/health"
+      },
+      {
+        "repoType": "nextjs",
+        "repoName": "estimate-and-proposals-dispatcher-web",
+        "defaultWebPortStart": 3084,
+        "role": "dispatcher-web"
       }
     ],
     "localDatabase": {
@@ -1229,7 +1235,12 @@
         "001_extensions.sql",
         "002_estimates.sql",
         "003_estimate_line_items.sql",
-        "004_dispatcher_exposed_endpoints.sql"
+        "004_dispatcher_exposed_endpoints.sql",
+        "005_seed_sample_estimates.sql",
+        "006_expose_express_crm_and_data.sql",
+        "007_expose_express_patch_and_contacts.sql",
+        "008_custom_estimates.sql",
+        "009_expose_get_estimate.sql"
       ],
       "expectedTables": [
         "estimates",
@@ -1727,7 +1738,8 @@
       "migrationFiles": [
         "001_express_dispatcher_exposed_endpoints.sql",
         "002_expose_estimate_and_proposals.sql",
-        "003_expose_my_ops_tracker_api.sql"
+        "003_expose_my_ops_tracker_api.sql",
+        "004_expose_get_estimate.sql"
       ],
       "expectedTables": [
         "express_dispatcher_exposed_endpoints"
