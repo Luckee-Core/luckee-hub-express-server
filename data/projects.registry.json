@@ -1697,7 +1697,7 @@
   {
     "id": "on-device-express-dispatcher",
     "name": "On-device express gateway",
-    "description": "Gateway for Express API traffic on 3115: product web apps reach their own API and product APIs reach each other (e.g. my-ops-tracker → estimate-and-proposals) through a storage-backed catalog; project dispatchers start the APIs on demand",
+    "description": "App-to-app gateway on 3115: one app's API calls another app's API (e.g. my-ops-tracker → estimate-and-proposals, local-scheduler → my-ops-tracker) through a storage-backed catalog; project dispatchers start the target APIs on demand",
     "repos": [
       {
         "repoType": "storage-express",
