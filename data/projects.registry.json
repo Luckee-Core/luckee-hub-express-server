@@ -1697,7 +1697,7 @@
   {
     "id": "on-device-express-dispatcher",
     "name": "On-device express gateway",
-    "description": "App-to-app gateway on 3115: one app's API calls another app's API (e.g. my-ops-tracker → estimate-and-proposals) through a storage-backed catalog of exposed endpoints",
+    "description": "Gateway for Express API traffic on 3115: product web apps reach their own API and product APIs reach each other (e.g. my-ops-tracker → estimate-and-proposals) through a storage-backed catalog; project dispatchers start the APIs on demand",
     "repos": [
       {
         "repoType": "storage-express",
@@ -1726,7 +1726,8 @@
       "migrationsDir": "migrations",
       "migrationFiles": [
         "001_express_dispatcher_exposed_endpoints.sql",
-        "002_expose_estimate_and_proposals.sql"
+        "002_expose_estimate_and_proposals.sql",
+        "003_expose_my_ops_tracker_api.sql"
       ],
       "expectedTables": [
         "express_dispatcher_exposed_endpoints"
