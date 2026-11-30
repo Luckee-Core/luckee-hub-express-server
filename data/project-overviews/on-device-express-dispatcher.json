@@ -134,8 +134,8 @@
       "path": "on-device-express-dispatcher-express-server/.cursor/architecture/008-express-main-gateway.md"
     },
     {
-      "label": "Migrations",
-      "path": "on-device-express-dispatcher-express-server/migrations/README.md"
+      "label": "Storage ADR",
+      "path": "on-device-express-dispatcher-storage-express-server/.cursor/architecture/008-express-gateway-exposed-endpoints-storage.md"
     }
   ]
 }
