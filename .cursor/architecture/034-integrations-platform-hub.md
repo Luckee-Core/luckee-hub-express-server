@@ -37,7 +37,7 @@ Mirror registry rows in `luckee-hub/src/config/hub-catalog.ts` with `localDataba
 ### Phase 0 caveats
 
 - `integration-manager` and MISLM storage may ship **empty** `migrationFiles` until SQL lands; `expectedTables` document the target schema for Hub probes.
-- `on-device-express-dispatcher-storage-express-server` may not exist on disk yet; registry still reserves port **3101**.
+- on-device-express-dispatcher has no storage server (since 2026-11-30): its express server (3115) reads its own Postgres and owns its migrations, like the main gateway.
 
 ## Related
 
