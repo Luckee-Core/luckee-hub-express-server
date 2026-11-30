@@ -57,6 +57,12 @@ export type ProjectRegistryRepoEntry = {
   defaultApiPort?: number;
   defaultWebPortStart?: number;
   healthPath?: string;
+  /**
+   * Storage repo only: Run → All servers also starts this storage server. Set it when nothing
+   * else starts the storage (no project dispatcher spawns it). Projects whose data plane is
+   * `direct` start storage with Run without this flag.
+   */
+  startWithRun?: boolean;
   /** Override the project's GitHub org for this one repo (Code Control projects can span orgs). */
   githubOrg?: string;
 };

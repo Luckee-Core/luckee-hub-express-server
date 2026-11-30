@@ -2,11 +2,13 @@ import fs from 'fs';
 import path from 'path';
 
 import { processEnsureLocalDatabaseForRun } from '../local-database/process-ensure-local-database-for-run';
+import { processRunStorageExpress } from '../launcher/process-run-storage-express';
 import { processEnsureSupabaseConfigForRun } from '../supabase-config/process-ensure-supabase-config-for-run';
 import { applyWebOpenPath, openInChrome } from '../../utils/launcher';
 import {
   apiDepsInstalled,
   detectApiRuntime,
+  getStorageExpressRegistryRepo,
   mergeProjectConfig,
   projectHasNextjsRepo,
   readLocalConfig,
@@ -56,6 +58,7 @@ const completeEmbeddedJob = async (
 ): Promise<void> => {
   const wantsWeb = runTargetsInclude(targets, 'web');
   const wantsExpress = runTargetsInclude(targets, 'express');
+  const wantsStorage = runTargetsInclude(targets, 'storage');
 
   try {
     if (needsExpressWait && wantsExpress) {
@@ -162,7 +165,9 @@ const completeEmbeddedJob = async (
 
     const message = webUrl
       ? 'Done'
-      : wantsWeb && !wantsExpress
+      : wantsStorage && !wantsExpress && !wantsWeb
+        ? 'Storage running'
+        : wantsWeb && !wantsExpress
         ? 'Web running (API not started)'
         : wantsExpress && !wantsWeb
           ? 'Express running'
@@ -218,6 +223,7 @@ export const processRunEmbedded = (
   const targets = resolvedTargets;
   const wantsExpress = runTargetsInclude(targets, 'express');
   const wantsWeb = runTargetsInclude(targets, 'web');
+  const wantsStorage = runTargetsInclude(targets, 'storage');
 
   const merged = mergeProjectConfig(entry, localConfig);
   if (!merged) {
@@ -273,7 +279,7 @@ export const processRunEmbedded = (
     return { jobId, sessions };
   }
 
-  if (wantsExpress) {
+  if (wantsExpress || wantsStorage) {
     const ensureResult = processEnsureLocalDatabaseForRun(projectId);
     if ('error' in ensureResult) {
     writeJobFile({
@@ -300,6 +306,29 @@ export const processRunEmbedded = (
       updatedAt: new Date().toISOString(),
     });
       return { jobId, sessions };
+    }
+  }
+
+  // Storage first, so the API finds it when it starts. Skipped when this repo already
+  // listens on the storage port (started by hand or by an earlier Run).
+  if (wantsStorage) {
+    const storagePort = getStorageExpressRegistryRepo(entry)?.defaultApiPort ?? 0;
+    const storageUp =
+      storagePort > 0 && isApiRunning(storagePort, runMerged.storageExpressDir);
+    if (!storageUp) {
+      const storage = processRunStorageExpress(projectId);
+      if ('error' in storage) {
+        writeJobFile({
+          jobId,
+          projectId,
+          status: 'failed',
+          message: `Storage: ${storage.error}`,
+          sessions,
+          updatedAt: new Date().toISOString(),
+        });
+        return { jobId, sessions };
+      }
+      sessions.push(...storage.sessions);
     }
   }
 
@@ -347,7 +376,9 @@ export const processRunEmbedded = (
         : 'Starting Express...'
       : wantsWeb
         ? 'Starting Web...'
-        : 'Starting...',
+        : wantsStorage
+          ? 'Starting Storage...'
+          : 'Starting...',
     sessions,
     updatedAt: new Date().toISOString(),
   });

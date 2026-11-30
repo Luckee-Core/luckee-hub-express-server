@@ -1,9 +1,8 @@
 import type { MergedProjectConfig } from '../../services/projects/types';
-import { readEnvKey } from '../supabase-config/upsert-env-keys';
 import {
   getStorageExpressRegistryRepo,
   projectHasExpressRepo,
-  projectHasStorageExpressRepo,
+  shouldStartStorageWithRun,
 } from '../projects';
 import { listListeningTcpPorts, portOwnedByDir } from '../projects/port-probes';
 import { getPreferredApiPort } from '../projects/resolve-project-ports';
@@ -40,7 +39,7 @@ export type ProjectLaunchState = {
   apiPort?: number;
   /** Origin of this project's running Next.js dev server (any port in the 3000–3100 walk). */
   webUrl?: string;
-  /** Storage must run locally: the project has a storage repo and its data plane is `direct`. */
+  /** Storage must run locally: `startWithRun` on the storage repo, or the data plane is `direct`. */
   storageNeeded: boolean;
   storageOk: boolean;
 };
@@ -60,12 +59,7 @@ export const probeProjectLaunchState = (merged: MergedProjectConfig): ProjectLau
 
   const webUrl = merged.webDir ? findOwnedNextWebUrl(merged.webDir) : undefined;
 
-  const dataPlaneValue =
-    entry.dataPlane && merged.expressDir
-      ? readEnvKey(merged.expressDir, entry.dataPlane.modeKey)
-      : null;
-  const storageNeeded =
-    projectHasStorageExpressRepo(entry) && dataPlaneValue?.trim().toLowerCase() === 'direct';
+  const storageNeeded = shouldStartStorageWithRun(entry, merged.expressDir);
 
   let storageOk = true;
   if (storageNeeded) {
