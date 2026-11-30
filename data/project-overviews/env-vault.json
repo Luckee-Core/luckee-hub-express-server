@@ -1,10 +1,11 @@
 {
   "projectId": "env-vault",
-  "updatedAt": "2026-11-26",
+  "updatedAt": "2026-11-29",
   "tagline": "Type each third-party key once on the studio; the vault hands it only to the projects you've granted it to.",
   "summary": [
-    "Env Vault is a self-built credential vault for vendor keys such as `ANTHROPIC_API_KEY` and `GITHUB_TOKEN`. You enter each value once in the admin UI. The vault then delivers it to gateway-spawned workers and to API/storage servers started by Luckee Hub, with a managed `.env` block as a last resort. Nobody copies keys between `.env` files anymore.",
-    "A key reaches a project only when the project requests it **and** a person has granted it. Values are encrypted with AES-256-GCM under keys held in the macOS Keychain, and `resolve` is reachable only over a `0600` Unix domain socket. Status: design is done (`docs/vault/`); Phase 1 (vault core) hasn't started, so both repos are still the starter templates."
+    "Env Vault is a self-built credential vault for vendor keys such as `ANTHROPIC_API_KEY` and `GITHUB_TOKEN`. You enter each value once; the vault delivers it only to projects you've granted it to, so nobody copies keys between `.env` files.",
+    "A key reaches a project only when the project requests it **and** a person has granted it. Values are encrypted with AES-256-GCM (one data key per version) under a master key kept in a dedicated, password-locked macOS keychain. The vault has no TCP port: everything goes over a `0600` Unix socket. It starts on demand, asks for the vault password, and exits after 15 minutes idle.",
+    "Status: **Phase 1 (vault core) and Phase 2 (admin UI) are done.** Run env-vault-web from Hub, sign in with the vault password (it starts or unlocks the vault), and manage keys, grants, clients, the audit log and backups. Not built yet: delivery to projects at launch (Phase 3)."
   ],
   "audience": [
     "You run several Luckee projects on the studio and are tired of copying vendor keys into each `.env`.",
@@ -13,70 +14,121 @@
   "notFor": [
     "Platform/runtime secrets (`*_DISPATCHER_*`, `STORAGE_SECRET`) or non-secrets like `PORT`. Only vendor keys.",
     "Replacing it with 1Password, Doppler, HashiCorp Vault or Infisical. Building our own is a final decision.",
-    "Remote access. Values never leave the studio over TCP."
+    "Remote access. Values never leave the studio over TCP.",
+    "Running always-on. Only the on-device dispatcher and local scheduler stay up; the vault starts when needed."
   ],
   "capabilities": [
-    { "title": "Write-only key entry", "detail": "Add and rotate values in env-vault-web; values are versioned from day one (planned, Phase 2)." },
-    { "title": "Per-project grants", "detail": "`resolve(project, names)` returns only requested ∩ granted names; the rest are reported as `not_granted` / `missing`, names only (planned, Phase 1)." },
-    { "title": "Audit log", "detail": "Every resolve, grant, revoke, put, rotate, reveal, export and unlock is logged, never with a value (planned)." },
-    { "title": "Encrypted backup", "detail": "`export` writes a bundle re-wrapped under a recovery key shown once at setup (planned)." },
-    { "title": "Hub key status", "detail": "Hub shows which vendor keys each project needs, whether they're set, and how they're delivered (planned; see `05-luckee-hub-status.md`)." }
+    { "title": "Encrypted, versioned keys", "detail": "Add a key in env-vault-web (write-only field) or with `env-vault secrets put NAME`; saving the same name again adds a version. Values are never shown except by reveal, which needs the vault password (done)." },
+    { "title": "Per-project grants", "detail": "`resolve(project, names)` returns only requested ∩ granted names; the rest come back as `not_granted` / `missing`, names only. Nothing grants automatically (done)." },
+    { "title": "Scoped tokens", "detail": "Gateway/launcher tokens can only `resolve`; hub tokens can only read status and `compare`; admin tokens do the rest. Only token hashes are stored (done)." },
+    { "title": "Audit log", "detail": "Every resolve, grant, revoke, put, rotate, reveal, export, unlock and lock is logged, never with a value; the table is append-only (done)." },
+    { "title": "Encrypted backup", "detail": "`env-vault export` writes a bundle encrypted under the recovery key shown once at `init`; `env-vault restore` rebuilds the vault from it (done)." },
+    { "title": "On-demand lifecycle", "detail": "Signing in to env-vault-web starts the vault if needed; `env-vault serve` also works from a terminal. It exits after 15 minutes idle (done)." },
+    { "title": "Delivery at launch", "detail": "`env-vault run` and the Hub launcher call `resolve` and inject granted values into the child environment (planned, Phase 3)." },
+    { "title": "Admin UI", "detail": "env-vault-web: sign in with the vault password; keys (add, rotate, password-confirmed reveal), grants, audit log, clients and backup download. The browser never receives a stored value or token (done)." },
+    { "title": "Hub key status", "detail": "Hub shows which vendor keys each project needs, whether they're set, and how they're delivered; names only (planned; see `05-luckee-hub-status.md`)." }
   ],
   "components": [
     {
       "repoName": "env-vault-express-server",
-      "name": "Vault core",
-      "stack": "Express + TypeScript, Node `crypto`, macOS Keychain",
-      "runsOn": "The studio (Hub port 3101 for health/admin only)",
-      "owns": "Encrypted secret storage, grants, the audit log, `resolve` over the Unix socket, backup/restore.",
+      "name": "Vault core + CLI",
+      "stack": "Express 5 + TypeScript, Node `crypto`, SQLite (`better-sqlite3`), macOS `security`",
+      "runsOn": "The studio, on demand. Unix socket only: `~/Library/Application Support/env-vault/vault.sock`. No TCP port (the registered 3101 is unused).",
+      "owns": "Encrypted secret storage, grants, tokens, the audit log, `resolve`, backup/restore, and the `env-vault` CLI.",
       "doesNotOwn": "The admin UI, or deciding which keys a project requests.",
-      "inHub": true
+      "inHub": true,
+      "api": [
+        { "method": "GET", "path": "/v1/health", "purpose": "Liveness and locked/unlocked state (socket, no token)." },
+        { "method": "POST", "path": "/v1/resolve", "purpose": "Granted values for a project's requested names (socket, `resolve` token)." },
+        { "method": "POST", "path": "/v1/status", "purpose": "Key status for a project, names only (`status` token)." },
+        { "method": "POST", "path": "/v1/compare", "purpose": "Check whether a value matches the stored one without returning it (`compare` token, rate-limited)." },
+        { "method": "*", "path": "/v1/admin/*", "purpose": "Secrets, grants, clients, audit, export, unlock/lock (`admin` token; grant, reveal and client create need the vault password)." }
+      ]
     },
     {
       "repoName": "env-vault-web",
       "name": "Admin UI",
       "stack": "Next.js, Redux Toolkit, Tailwind",
-      "runsOn": "The studio (Hub port 3102)",
-      "owns": "Adding/rotating keys (write-only), grants per project, audit log view, backup export, lock/unlock.",
+      "runsOn": "The studio, Hub port 3102, bound to `127.0.0.1` only. Talks to the vault from its Next.js server over the Unix socket.",
+      "owns": "Sign-in (vault password, 15-minute session), adding/rotating keys (write-only), password-confirmed reveal, grants per project, clients, audit log view, backup download, lock.",
       "doesNotOwn": "Secret values: it never receives one back.",
-      "inHub": true
+      "inHub": true,
+      "api": [
+        { "method": "PAGE", "path": "/", "purpose": "Overview: key, grant and project counts." },
+        { "method": "PAGE", "path": "/keys", "purpose": "Add, rotate and reveal keys." },
+        { "method": "PAGE", "path": "/grants", "purpose": "Grant keys to projects (vault password) and revoke." },
+        { "method": "PAGE", "path": "/audit", "purpose": "Audit log, newest first." },
+        { "method": "PAGE", "path": "/clients", "purpose": "Create (vault password) and revoke client tokens." },
+        { "method": "PAGE", "path": "/backup", "purpose": "Download the encrypted backup." },
+        { "method": "POST", "path": "/api/session", "purpose": "Sign in with the vault password; starts or unlocks the vault." }
+      ]
     }
   ],
   "dataFlow": [
-    "You enter a key in env-vault-web; it goes to the vault over the local admin channel and is stored encrypted.",
-    "You grant the key to one or more projects.",
-    "When Hub or the gateway starts a project, it calls `resolve` over the Unix socket with the names the project requests and injects only the granted values into the child environment."
+    "You add a key in env-vault-web (or `env-vault secrets put NAME`); the value goes over the socket and is stored encrypted in `vault.sqlite`.",
+    "You grant it to a project on the Grants page (or `env-vault grants add`), confirming with the vault password.",
+    "Phase 3: when Hub or the gateway starts a project, it calls `resolve` over the socket with the names the project requests and injects only the granted values into the child environment."
   ],
   "trust": [
-    { "title": "Browser", "detail": "Never sees a stored value. Reveal requires fresh re-auth." },
-    { "title": "Vault", "detail": "Holds ciphertext; data keys are wrapped by a key in the macOS Keychain. No TCP listener returns values." },
-    { "title": "Projects", "detail": "Receive only keys they requested and a person granted." }
+    { "title": "Browser", "detail": "Never sees a stored value. Reveal requires the vault password." },
+    { "title": "Vault", "detail": "Holds ciphertext; data keys are wrapped by a master key in its own password-locked keychain, read once at unlock and locked again immediately. No TCP listener." },
+    { "title": "Projects", "detail": "Receive only keys they requested and a person granted." },
+    { "title": "Recovery key", "detail": "Shown once at `init`. It's the only way back if the vault password is lost; keep it offline." }
   ],
   "commonTasks": [
     {
-      "title": "Start building Phase 1",
-      "when": "Picking up the project.",
+      "title": "First-time setup",
+      "when": "Before storing any keys on the studio.",
       "steps": [
-        "Read `env-vault-express-server/CLAUDE.md`, then `docs/vault/` in order.",
-        "Follow `07-build-plan.md` Phase 1 (vault core)."
+        "In `env-vault-express-server`, run `npm install`.",
+        "Run `bin/env-vault init`. Choose a vault password (12+ characters) and write down the recovery key it shows once.",
+        "**Run** env-vault-web in Hub and sign in with that password."
+      ]
+    },
+    {
+      "title": "Add a key and grant it",
+      "when": "A project needs a vendor key.",
+      "steps": [
+        "**Run** env-vault-web in Hub and open it (port 3102).",
+        "Sign in with the vault password. This starts or unlocks the vault.",
+        "**Keys** → **Add key**: name (e.g. `ANTHROPIC_API_KEY`) and value.",
+        "**Grants** → **Grant a key**: project id, key, vault password."
+      ]
+    },
+    {
+      "title": "Back up the vault",
+      "when": "After adding or rotating keys.",
+      "steps": [
+        "In env-vault-web, **Backup** → **Download backup** (or `bin/env-vault export <file>`).",
+        "Store the file off the studio. It's useless without the recovery key."
       ]
     }
   ],
   "troubleshooting": [
-    { "symptom": "Web can't reach the API", "fix": "The web `.env.example` still points at 3009; Hub Run injects `NEXT_PUBLIC_API_URL` for port 3101." }
+    { "symptom": "env-vault-web says the vault isn't set up", "fix": "Run `bin/env-vault init` in `env-vault-express-server`, then reload." },
+    { "symptom": "Signed out unexpectedly", "fix": "Sessions end after 15 minutes idle, and whenever the vault locks or stops (it exits after 15 minutes without requests). Sign in again." },
+    { "symptom": "\"Wrong vault password\" / 429", "fix": "Five wrong passwords per minute are allowed; wait a minute. Every attempt is in the audit log." },
+    { "symptom": "Hub **Run** fails on the Express repo or its health stays red", "fix": "Expected: the vault has no `dev` script and no TCP port. Run env-vault-web instead (it starts the vault), or `bin/env-vault serve`." },
+    { "symptom": "Forgot the vault password", "fix": "Restore from a backup with `bin/env-vault restore <bundle>` and the recovery key, choosing a new password." }
   ],
   "glossary": [
     { "term": "Grant", "definition": "A person's approval for one project to receive one key. Requesting a key never grants it." },
-    { "term": "resolve", "definition": "The socket-only call that returns granted values to a process being started." }
+    { "term": "resolve", "definition": "The socket-only call that returns granted values to a process being started." },
+    { "term": "Vault password", "definition": "Unlocks the vault keychain at start, and confirms grants, reveals and new clients." },
+    { "term": "Recovery key", "definition": "64 hex characters shown once at `init`; decrypts export bundles." }
   ],
   "hubNotes": [
-    "Both repos are still starter templates; Run only gives you the health endpoint and a blank page.",
-    "Repos live at `~/github/env-vault/`, outside the `luckee/` folder.",
-    "Per the threat model, the Express port must stay health/admin only. `resolve` belongs on the Unix socket."
+    "Use **Run** on env-vault-web (3102), not on the Express repo: the vault has no `dev` script or TCP port, and the web UI starts it on sign-in.",
+    "env-vault-web only answers on `127.0.0.1`/`localhost` and refuses cross-origin writes.",
+    "Data lives in `~/Library/Application Support/env-vault/` (`vault.sqlite`, `env-vault.keychain-db`, `vault.sock`, `cli-admin.token`, `web-admin.token`).",
+    "Per the threat model, nothing that returns a value may listen on TCP. `resolve` stays on the Unix socket."
   ],
   "links": [
     { "label": "Agent start (CLAUDE.md)", "path": "env-vault-express-server/CLAUDE.md" },
+    { "label": "Quick start (README)", "path": "env-vault-express-server/README.md" },
+    { "label": "Web UI README", "path": "env-vault-web/README.md" },
     { "label": "Vault design index", "path": "env-vault-express-server/docs/vault/README.md" },
+    { "label": "Decisions", "path": "env-vault-express-server/docs/vault/01-decisions.md" },
     { "label": "Threat model", "path": "env-vault-express-server/docs/vault/02-threat-model.md" },
     { "label": "Luckee Hub status design", "path": "env-vault-express-server/docs/vault/05-luckee-hub-status.md" },
     { "label": "Build plan", "path": "env-vault-express-server/docs/vault/07-build-plan.md" }
