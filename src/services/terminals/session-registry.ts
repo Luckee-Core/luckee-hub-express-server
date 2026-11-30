@@ -37,8 +37,11 @@ export const clearSuppressedRoles = (projectId: string): void => {
  */
 export const clearSuppressedRolesForTargets = (
   projectId: string,
-  targets: Array<'express' | 'web'>,
+  targets: Array<'storage' | 'express' | 'web'>,
 ): void => {
+  if (targets.includes('storage')) {
+    suppressedRoles.delete(roleKey(projectId, 'storage-express'));
+  }
   if (targets.includes('express')) {
     suppressedRoles.delete(roleKey(projectId, 'express'));
   }

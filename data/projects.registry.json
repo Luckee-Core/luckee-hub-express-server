@@ -1714,6 +1714,7 @@
         "repoType": "storage-express",
         "repoName": "on-device-express-dispatcher-storage-express-server",
         "defaultApiPort": 3114,
+        "startWithRun": true,
         "healthPath": "/api/storage/health",
         "role": "storage"
       },

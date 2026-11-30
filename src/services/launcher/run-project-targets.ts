@@ -1,19 +1,30 @@
 import {
+  mergeProjectConfig,
   projectHasExpressRepo,
   projectHasNextjsRepo,
+  projectHasStorageExpressRepo,
+  readLocalConfig,
+  shouldStartStorageWithRun,
 } from '../../utils/projects';
+import { getHubRoot } from '../../utils/projects/get-hub-root';
 import type { ProjectRegistryEntry } from '../projects/types';
 
-export type ProjectRunTarget = 'express' | 'web';
+export type ProjectRunTarget = 'storage' | 'express' | 'web';
+
+const RUN_TARGETS: ProjectRunTarget[] = ['storage', 'express', 'web'];
 
 /**
- * Resolve which dev servers to start for a Run request.
+ * Resolve which dev servers to start for a Run request. With no `requested` targets
+ * (Run → All servers) storage is included only when `shouldStartStorageWithRun` says so.
  */
 export const resolveRunTargets = (
   entry: ProjectRegistryEntry,
   requested?: ProjectRunTarget[] | null,
 ): ProjectRunTarget[] | { error: string } => {
   const available: ProjectRunTarget[] = [];
+  if (projectHasStorageExpressRepo(entry)) {
+    available.push('storage');
+  }
   if (projectHasExpressRepo(entry)) {
     available.push('express');
   }
@@ -22,11 +33,14 @@ export const resolveRunTargets = (
   }
 
   if (available.length === 0) {
-    return { error: 'Project has no Express or Web repo' };
+    return { error: 'Project has no Storage, Express or Web repo' };
   }
 
   if (!requested || requested.length === 0) {
-    return available;
+    const expressDir = mergeProjectConfig(entry, readLocalConfig(getHubRoot()))?.expressDir;
+    const startStorage = shouldStartStorageWithRun(entry, expressDir);
+    const defaults = available.filter((target) => target !== 'storage' || startStorage);
+    return defaults.length > 0 ? defaults : available;
   }
 
   const unique = [...new Set(requested)];
@@ -60,10 +74,10 @@ export const parseRunTargetsFromBody = (
 
   const parsed: ProjectRunTarget[] = [];
   for (const item of raw) {
-    if (item !== 'express' && item !== 'web') {
-      return { error: 'targets may only include express and web' };
+    if (!RUN_TARGETS.includes(item as ProjectRunTarget)) {
+      return { error: 'targets may only include storage, express and web' };
     }
-    parsed.push(item);
+    parsed.push(item as ProjectRunTarget);
   }
 
   return [...new Set(parsed)];
