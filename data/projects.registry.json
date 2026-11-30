@@ -1708,8 +1708,16 @@
   {
     "id": "on-device-express-dispatcher",
     "name": "On-device express gateway",
-    "description": "App-to-app gateway on 3115: one app's API calls another app's API (e.g. my-ops-tracker → estimate-and-proposals, local-scheduler → my-ops-tracker) through a catalog in its own Postgres (no storage server, like the main gateway); project dispatchers start the target APIs on demand",
+    "description": "App-to-app gateway on 3115: one app's API calls another app's API (e.g. my-ops-tracker → estimate-and-proposals, local-scheduler → my-ops-tracker) through a storage-backed catalog; project dispatchers start the target APIs on demand",
     "repos": [
+      {
+        "repoType": "storage-express",
+        "repoName": "on-device-express-dispatcher-storage-express-server",
+        "defaultApiPort": 3114,
+        "startWithRun": true,
+        "healthPath": "/api/storage/health",
+        "role": "storage"
+      },
       {
         "repoType": "express",
         "repoName": "on-device-express-dispatcher-express-server",
@@ -1729,7 +1737,6 @@
       "databaseName": "on_device_express_dispatcher",
       "migrationsDir": "migrations",
       "migrationFiles": [
-        "000_schema_migrations.sql",
         "001_express_dispatcher_exposed_endpoints.sql",
         "002_expose_estimate_and_proposals.sql",
         "003_expose_my_ops_tracker_api.sql",
@@ -1738,7 +1745,7 @@
       "expectedTables": [
         "express_dispatcher_exposed_endpoints"
       ],
-      "envRepo": "express",
+      "envRepo": "storage-express",
       "postgres": {
         "host": "127.0.0.1",
         "port": 5432,

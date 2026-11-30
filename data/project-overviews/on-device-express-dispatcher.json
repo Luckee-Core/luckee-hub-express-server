@@ -1,10 +1,10 @@
 {
   "projectId": "on-device-express-dispatcher",
-  "updatedAt": "2026-11-30",
-  "tagline": "The studio's app-to-app gateway on port 3115: one app's API calls another app's API through a catalog of exposed endpoints in the gateway's own Postgres.",
+  "updatedAt": "2026-11-29",
+  "tagline": "The studio's app-to-app gateway on port 3115: one app's API calls another app's API through a storage-backed catalog of exposed endpoints.",
   "summary": [
     "The express gateway (3115) carries traffic between products: when my-ops-tracker's API needs estimate-and-proposals, or local-scheduler needs my-ops-tracker, it calls `http://127.0.0.1:3115/<project-id>/api/...` with the express gateway's own `x-dispatcher-gate-secret`. An app's own web calls its own API directly. The main gateway (3010) carries storage traffic and owns service lifecycles.",
-    "Each allowed path is a row in `express_dispatcher_exposed_endpoints` in the gateway's own Postgres (`on_device_express_dispatcher`), read directly like the main gateway — there is no storage server; `:param` segments are supported. A row's `service_id` picks the upstream — usually the target project's dispatcher, which receives that project's gate secret and checks its own catalog. If the project dispatcher isn't running, the express gateway asks the main gateway to start it and retries once."
+    "Each allowed path is a row in `express_dispatcher_exposed_endpoints` in its storage (3114, Postgres `on_device_express_dispatcher`); `:param` segments are supported. A row's `service_id` picks the upstream — usually the target project's dispatcher, which receives that project's gate secret and checks its own catalog. If the project dispatcher isn't running, the express gateway asks the main gateway to start it and retries once."
   ],
   "audience": [
     "You run several Luckee apps on the studio Mac and one app's API needs another app's data.",
@@ -17,8 +17,8 @@
   ],
   "capabilities": [
     {
-      "title": "Postgres catalog",
-      "detail": "`express_dispatcher_exposed_endpoints` (method + full gateway path) in the gateway's own database; migrations apply on startup; reloaded every `EXPRESS_GATEWAY_CATALOG_REFRESH_MS` (30s)."
+      "title": "Storage-backed catalog",
+      "detail": "`express_dispatcher_exposed_endpoints` (method + full gateway path), reloaded every `EXPRESS_GATEWAY_CATALOG_REFRESH_MS` (30s)."
     },
     {
       "title": "`:param` routes",
@@ -37,10 +37,19 @@
     {
       "repoName": "on-device-express-dispatcher-express-server",
       "name": "Express gateway",
-      "stack": "Express + TypeScript, `pg`",
+      "stack": "Express + TypeScript",
       "runsOn": "Studio Mac, port 3115, bound to `127.0.0.1`",
-      "owns": "Gate secret check, the `on_device_express_dispatcher` Postgres catalog and its migrations, exposure cache, proxy to upstreams, asking the main gateway to start stopped project dispatchers.",
+      "owns": "Gate secret check, exposure cache, proxy to upstreams, asking the main gateway to start stopped project dispatchers.",
       "doesNotOwn": "Product data or service lifecycles — the main gateway and project dispatchers own those.",
+      "inHub": true
+    },
+    {
+      "repoName": "on-device-express-dispatcher-storage-express-server",
+      "name": "Express gateway storage",
+      "stack": "Express + TypeScript, `pg`",
+      "runsOn": "Studio Mac, port 3114, bound to `127.0.0.1`",
+      "owns": "`on_device_express_dispatcher` Postgres and the exposed endpoints catalog (invoke API with `x-storage-secret`).",
+      "doesNotOwn": "Proxying — it only stores the catalog.",
       "inHub": true
     },
     {
@@ -49,13 +58,13 @@
       "stack": "Next.js",
       "runsOn": "Studio Mac, port 3116",
       "owns": "Read-only view of exposed endpoints per project.",
-      "doesNotOwn": "Editing the catalog (add a migration in the express server).",
+      "doesNotOwn": "Editing the catalog (add a storage migration).",
       "inHub": true
     }
   ],
   "dataFlow": [
     "my-ops-tracker's API sends `POST http://127.0.0.1:3115/estimate-and-proposals/api/data/estimates` with the express gateway's gate secret.",
-    "The express gateway matches method + path against its cached catalog (from its Postgres), swaps in estimate-and-proposals' gate secret and forwards `/api/data/estimates` to the E&P dispatcher (3085).",
+    "The express gateway matches method + path against its cached catalog (from storage 3114), swaps in estimate-and-proposals' gate secret and forwards `/api/data/estimates` to the E&P dispatcher (3085).",
     "If 3085 isn't listening, the express gateway calls the main gateway's `POST /api/dispatcher/services/estimate-and-proposals-dispatcher/start` and retries once.",
     "The E&P dispatcher checks its own `dispatcher_exposed_endpoints`, starts E&P storage/API if needed, and returns the response unchanged."
   ],
@@ -126,7 +135,7 @@
     }
   ],
   "hubNotes": [
-    "The gateway (3115) reads its catalog from its own Postgres at startup and every 30s, and applies its migrations on startup — no storage server to run first."
+    "Run storage (3114) before the gateway (3115); the gateway loads its catalog from storage at startup and every 30s."
   ],
   "links": [
     {

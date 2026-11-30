@@ -115,6 +115,7 @@
       "enabled": true,
       "webDir": "/Users/matthewruiz/luckee/on-device-express-dispatcher/on-device-express-dispatcher-web",
       "expressDir": "/Users/matthewruiz/luckee/on-device-express-dispatcher/on-device-express-dispatcher-express-server",
+      "storageExpressDir": "/Users/matthewruiz/luckee/on-device-express-dispatcher/on-device-express-dispatcher-storage-express-server",
       "webPortStart": 3116
     },
     "personal-finances": {
