@@ -1,12 +1,15 @@
 {
   "favoriteProjectIds": [
     "code-control",
+    "estimate-and-proposals",
+    "local-scheduler",
     "my-bookkeeping-agent",
     "my-gmail-manager",
     "my-health",
     "my-ops-tracker",
     "my-vercel-analytics",
     "on-device-dispatcher",
+    "on-device-express-dispatcher",
     "speech-therapy-tracker"
   ],
   "projectSectionOverrides": {

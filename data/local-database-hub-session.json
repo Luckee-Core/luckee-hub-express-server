@@ -1,6 +1,7 @@
 {
   "startedByHub": [],
   "activeConsumers": [
-    "speech-therapy-tracker"
+    "speech-therapy-tracker",
+    "local-scheduler"
   ]
 }
