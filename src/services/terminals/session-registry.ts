@@ -1,3 +1,4 @@
+import { terminateProcessGroup } from '../../utils/terminals/terminate-process-group';
 import type { TerminalRole, TerminalSessionRecord, TerminalSessionInfo } from './types';
 
 const sessions = new Map<string, TerminalSessionRecord>();
@@ -112,9 +113,13 @@ export const removeSession = (sessionId: string): void => {
   sessions.delete(sessionId);
 };
 
+/** Group-stop promises for killed sessions, so callers that need the ports free can wait. */
+const pendingStops = new Map<string, Promise<void>>();
+
 /**
- * Kill and remove a terminal session.
- * `suppressRole` keeps sync from opening a replacement tab for that role.
+ * Kill and remove a terminal session: stops the PTY's whole process group (npm, nodemon, and the
+ * server), not just its top process. `suppressRole` keeps sync from opening a replacement tab.
+ * Use `waitForSessionStop` to wait until the processes have exited.
  */
 export const killSession = (sessionId: string, suppress = false): boolean => {
   const record = sessions.get(sessionId);
@@ -124,25 +129,40 @@ export const killSession = (sessionId: string, suppress = false): boolean => {
   if (suppress) {
     suppressRole(record.projectId, record.role);
   }
-  try {
-    record.pty.kill();
-  } catch {
-    // process may already be dead
-  }
+  const stop = terminateProcessGroup(record.pty.pid, `${record.projectId} ${record.role}`).finally(
+    () => {
+      pendingStops.delete(sessionId);
+      try {
+        record.pty.kill();
+      } catch {
+        // process may already be dead
+      }
+    },
+  );
+  pendingStops.set(sessionId, stop);
   sessions.delete(sessionId);
   return true;
 };
 
 /**
- * Kill all sessions for a project.
+ * Resolves when a killed session's processes have exited (immediately when none is pending).
  */
-export const killProjectSessions = (projectId: string): void => {
+export const waitForSessionStop = (sessionId: string): Promise<void> =>
+  pendingStops.get(sessionId) ?? Promise.resolve();
+
+/**
+ * Kill all sessions for a project and wait until every one of their processes has exited.
+ */
+export const killProjectSessions = async (projectId: string): Promise<void> => {
   suppressProjectRoles(projectId);
+  const killed: string[] = [];
   for (const [sessionId, record] of sessions) {
     if (record.projectId === projectId) {
       killSession(sessionId);
+      killed.push(sessionId);
     }
   }
+  await Promise.all(killed.map(waitForSessionStop));
 };
 
 /**

@@ -10,7 +10,12 @@ import {
   killPortListenersOwnedByDirAsync,
   waitForPortReleaseAsync,
 } from '../../utils/projects/port-probes-async';
-import { killSession, listSessionRecords, suppressRole } from '../terminals/session-registry';
+import {
+  killSession,
+  listSessionRecords,
+  suppressRole,
+  waitForSessionStop,
+} from '../terminals/session-registry';
 
 export type CloseStorageExpressResult = {
   killedSessionIds: string[];
@@ -45,6 +50,7 @@ export const processCloseStorageExpress = async (
   for (const sessionId of sessionIds) {
     killSession(sessionId, true);
   }
+  await Promise.all(sessionIds.map(waitForSessionStop));
 
   const merged = mergeProjectConfig(entry, readLocalConfig(hubRoot));
   const storagePort = getStorageExpressRegistryRepo(entry)?.defaultApiPort ?? 3010;
