@@ -20,15 +20,15 @@ export const getPostgresFormula = (postgres?: LocalDatabasePostgresConfig): stri
 /**
  * Check whether a Homebrew formula is already installed.
  */
-export const isPostgresFormulaInstalled = (formula: string): boolean => {
-  const listed = runShellCommandQuiet(`brew list --formula ${formula}`);
+export const isPostgresFormulaInstalled = async (formula: string): Promise<boolean> => {
+  const listed = await runShellCommandQuiet(`brew list --formula ${formula}`);
   return listed !== null;
 };
 
 /**
  * Whether the registry-configured Postgres formula is already installed.
  */
-export const isConfiguredPostgresInstalled = (postgres?: LocalDatabasePostgresConfig): boolean => {
+export const isConfiguredPostgresInstalled = async (postgres?: LocalDatabasePostgresConfig): Promise<boolean> => {
   const formula = getPostgresFormula(postgres);
   if (!formula) {
     return false;

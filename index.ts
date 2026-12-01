@@ -13,6 +13,16 @@ const PORT = Number(process.env.PORT) || 3000;
 import { setupEarlyMiddleware } from './src/services/middleware';
 setupEarlyMiddleware(app);
 
+// Activity monitor (ADR 037): its own routes first (memory only, never recorded), then one operation
+// per /api request, plus the event-loop freeze detector.
+import { loadActivityHistory, startFreezeDetector } from './src/utils/activity';
+import { createActivityRouter } from './src/services/activity';
+import { attachActivityMiddleware } from './src/services/middleware/attach-activity-middleware';
+loadActivityHistory();
+startFreezeDetector();
+app.use('/api/activity', createActivityRouter());
+app.use(attachActivityMiddleware);
+
 // Health check routes
 import { createHealthRouter } from './src/services/health';
 app.use('/', createHealthRouter());

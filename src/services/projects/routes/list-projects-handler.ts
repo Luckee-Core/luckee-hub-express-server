@@ -9,10 +9,12 @@ export const listProjectsHandler = async (req: Request, res: Response) => {
   const liveProbe = req.query.live === '1' || req.query.live === 'true';
   console.log('📥 [projects.listProjectsHandler] Request received', { liveProbe });
   try {
-    const { projects, repos } = processListProjects({ liveProbe });
+    const startedAt = Date.now();
+    const { projects, repos } = await processListProjects({ liveProbe });
     console.log('✅ [projects.listProjectsHandler] Projects listed', {
       projectCount: projects.length,
       repoCount: repos.length,
+      durationMs: Date.now() - startedAt,
     });
     console.log('📤 [projects.listProjectsHandler] Sending response', { statusCode: 200 });
     res.status(200).json({ success: true, data: { projects, repos } });

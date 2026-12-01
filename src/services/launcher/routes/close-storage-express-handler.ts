@@ -5,7 +5,7 @@ import { processCloseStorageExpress } from '../process-close-storage-express';
 /**
  * POST /api/launcher/projects/:id/close-storage-express — kill Storage Express terminal.
  */
-export const closeStorageExpressHandler = (req: Request, res: Response): void => {
+export const closeStorageExpressHandler = async (req: Request, res: Response): Promise<void> => {
   const projectId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   if (!projectId) {
     res.status(400).json({ success: false, error: 'Project id required' });
@@ -14,7 +14,7 @@ export const closeStorageExpressHandler = (req: Request, res: Response): void =>
 
   console.log('📥 [launcher.closeStorageExpressHandler] Request received', { projectId });
   try {
-    const result = processCloseStorageExpress(projectId);
+    const result = await processCloseStorageExpress(projectId);
     if ('error' in result) {
       console.log('📤 [launcher.closeStorageExpressHandler] Sending response', {
         statusCode: result.status,

@@ -4,9 +4,9 @@ import {
   projectHasExpressRepo,
   shouldStartStorageWithRun,
 } from '../projects';
-import { listListeningTcpPorts, portOwnedByDir } from '../projects/port-probes';
+import { getListenerSnapshot, snapshotPortOwnedBy, type ListenerSnapshot } from '../projects/listener-snapshot';
+import { findOwnedNextWebUrlAsync } from '../projects/probe-project-live-async';
 import { getPreferredApiPort } from '../projects/resolve-project-ports';
-import { findOwnedNextWebUrl, isApiRunning } from '../projects/wait-for-project-ready';
 
 const API_PORT_SCAN_START = 3000;
 const API_PORT_SCAN_END = 3999;
@@ -17,12 +17,13 @@ const API_PORT_SCAN_END = 3999;
  * exceeds the hub's 0.5 s probe timeout, and a false "down" would restart a running API.
  */
 const findOwnedApiPort = (
+  snapshot: ListenerSnapshot,
   projectId: string,
   registryApiPort: number,
   expressDir: string,
 ): number | undefined => {
   const preferred = getPreferredApiPort(projectId, registryApiPort);
-  const listening = listListeningTcpPorts();
+  const listening = [...snapshot.cwdsByPort.keys()];
   const candidates = [
     preferred,
     registryApiPort,
@@ -30,7 +31,7 @@ const findOwnedApiPort = (
       .filter((port) => port >= API_PORT_SCAN_START && port <= API_PORT_SCAN_END)
       .sort((a, b) => a - b),
   ].filter((port, index, all) => port > 0 && all.indexOf(port) === index);
-  return candidates.find((port) => listening.includes(port) && portOwnedByDir(port, expressDir));
+  return candidates.find((port) => snapshotPortOwnedBy(snapshot, port, expressDir));
 };
 
 export type ProjectLaunchState = {
@@ -46,18 +47,20 @@ export type ProjectLaunchState = {
 
 /**
  * Probe what a launch link needs (ADR 035). Reads only — never starts anything.
+ * One async listener snapshot for every check (no per-port sync lsof, ADR 037).
  */
-export const probeProjectLaunchState = (merged: MergedProjectConfig): ProjectLaunchState => {
+export const probeProjectLaunchState = async (merged: MergedProjectConfig): Promise<ProjectLaunchState> => {
   const entry = merged.registry;
+  const snapshot = await getListenerSnapshot({ force: true });
 
   const hasExpress = projectHasExpressRepo(entry);
   const apiPort =
     hasExpress && merged.expressDir
-      ? findOwnedApiPort(merged.id, merged.apiPort, merged.expressDir)
+      ? findOwnedApiPort(snapshot, merged.id, merged.apiPort, merged.expressDir)
       : undefined;
   const expressOk = !hasExpress || apiPort !== undefined;
 
-  const webUrl = merged.webDir ? findOwnedNextWebUrl(merged.webDir) : undefined;
+  const webUrl = merged.webDir ? await findOwnedNextWebUrlAsync(snapshot, merged.webDir) : undefined;
 
   const storageNeeded = shouldStartStorageWithRun(entry, merged.expressDir);
 
@@ -65,9 +68,7 @@ export const probeProjectLaunchState = (merged: MergedProjectConfig): ProjectLau
   if (storageNeeded) {
     const storageRepo = getStorageExpressRegistryRepo(entry);
     const storagePort = storageRepo?.defaultApiPort ?? 0;
-    storageOk =
-      storagePort > 0 &&
-      isApiRunning(storagePort, merged.storageExpressDir);
+    storageOk = storagePort > 0 && snapshotPortOwnedBy(snapshot, storagePort, merged.storageExpressDir);
   }
 
   return { expressOk, apiPort, webUrl, storageNeeded, storageOk };

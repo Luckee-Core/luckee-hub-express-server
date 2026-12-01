@@ -1,4 +1,6 @@
 import { spawnSync } from 'child_process';
+
+import { timedSync } from '../../utils/activity';
 import fs from 'fs';
 
 import type { HubProjectRepoRole } from '../projects/types';
@@ -31,7 +33,7 @@ export const processOpenRepoFolder = (
     return { ok: false, error: 'Repo not cloned' };
   }
 
-  const result = spawnSync('open', [dir], { stdio: 'ignore' });
+  const result = timedSync('open Finder', dir, () => spawnSync('open', [dir], { stdio: 'ignore' }));
   if (result.status !== 0) {
     return { ok: false, error: 'Could not open Finder' };
   }

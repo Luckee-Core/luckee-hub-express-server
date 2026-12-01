@@ -14,4 +14,4 @@ export const processRunProject = (
   projectId: string,
   targets?: ProjectRunTarget[],
   openChrome = true,
-): RunProjectResult | null => processRunEmbedded(projectId, { targets, openChrome });
+): Promise<RunProjectResult | null> => processRunEmbedded(projectId, { targets, openChrome });

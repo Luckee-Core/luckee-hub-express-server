@@ -13,16 +13,16 @@ import {
   projectHasNextjsRepo,
   readLocalConfig,
   readRegistry,
-  resolveProjectPortsForRun,
   withResolvedApiPort,
   writeResolvedProjectPorts,
 } from '../../utils/projects';
+import { waitForExpressHealth } from '../../utils/projects/wait-for-project-ready';
 import {
-  findOwnedNextWebUrl,
-  isApiRunning,
-  waitForExpressHealth,
-  waitForOwnedNextWebUrl,
-} from '../../utils/projects/wait-for-project-ready';
+  findOwnedNextWebUrlFresh,
+  isApiRunningAsync,
+  resolveProjectPortsForRunAsync,
+  waitForOwnedNextWebUrlAsync,
+} from '../../utils/projects/port-probes-async';
 import {
   buildExpressPtyCommand,
   buildWebOnlyPtyCommand,
@@ -133,9 +133,9 @@ const completeEmbeddedJob = async (
         updatedAt: new Date().toISOString(),
       });
 
-      webUrl = await waitForOwnedNextWebUrl(120, merged.webDir);
+      webUrl = await waitForOwnedNextWebUrlAsync(120, merged.webDir);
       if (!webUrl) {
-        webUrl = findOwnedNextWebUrl(merged.webDir);
+        webUrl = await findOwnedNextWebUrlFresh(merged.webDir);
       }
       if (webUrl) {
         const { writeFileSync, mkdirSync } = await import('fs');
@@ -203,11 +203,12 @@ type ProcessRunEmbeddedOptions = {
 
 /**
  * Spawn embedded PTYs for a project Run job; Express first, Web after health (async).
+ * Port checks and stopping old servers are non-blocking (ADR 037), so the hub keeps answering.
  */
-export const processRunEmbedded = (
+export const processRunEmbedded = async (
   projectId: string,
   options: ProcessRunEmbeddedOptions = {},
-): RunEmbeddedResult | null => {
+): Promise<RunEmbeddedResult | null> => {
   const hubRoot = path.resolve(__dirname, '../../..');
   const registry = readRegistry(hubRoot);
   const localConfig = readLocalConfig(hubRoot);
@@ -230,13 +231,13 @@ export const processRunEmbedded = (
     return null;
   }
 
-  const { apiPort, webPortStart, apiUrl } = resolveProjectPortsForRun(merged);
+  const { apiPort, webPortStart, apiUrl } = await resolveProjectPortsForRunAsync(merged);
   const runMerged = {
     ...withResolvedApiPort(merged, apiPort),
     webPortStart,
   };
   clearSuppressedRolesForTargets(projectId, targets);
-  stopProjectDevServersForRun(projectId, entry, runMerged, targets);
+  await stopProjectDevServersForRun(projectId, entry, runMerged, targets);
   writeResolvedProjectPorts(projectId, {
     apiPort,
     webPortStart,
@@ -280,7 +281,7 @@ export const processRunEmbedded = (
   }
 
   if (wantsExpress || wantsStorage) {
-    const ensureResult = processEnsureLocalDatabaseForRun(projectId);
+    const ensureResult = await processEnsureLocalDatabaseForRun(projectId);
     if ('error' in ensureResult) {
     writeJobFile({
       jobId,
@@ -313,8 +314,7 @@ export const processRunEmbedded = (
   // listens on the storage port (started by hand or by an earlier Run).
   if (wantsStorage) {
     const storagePort = getStorageExpressRegistryRepo(entry)?.defaultApiPort ?? 0;
-    const storageUp =
-      storagePort > 0 && isApiRunning(storagePort, runMerged.storageExpressDir);
+    const storageUp = await isApiRunningAsync(storagePort, runMerged.storageExpressDir);
     if (!storageUp) {
       const storage = processRunStorageExpress(projectId);
       if ('error' in storage) {
@@ -333,8 +333,7 @@ export const processRunEmbedded = (
   }
 
   const expressHealthy =
-    !runMerged.expressDir ||
-    isApiRunning(runMerged.apiPort, runMerged.expressDir);
+    !runMerged.expressDir || (await isApiRunningAsync(runMerged.apiPort, runMerged.expressDir));
 
   let needsExpressWait = false;
   if (wantsExpress) {

@@ -13,7 +13,7 @@ export const setupLocalDatabaseHandler = async (req: Request, res: Response) => 
 
   console.log('📥 [local-database.setupLocalDatabaseHandler] Request received', { projectId });
   try {
-    const result = processSetupLocalDatabase(projectId);
+    const result = await processSetupLocalDatabase(projectId);
     if ('error' in result) {
       console.log('📤 [local-database.setupLocalDatabaseHandler] Sending response', {
         statusCode: result.status,

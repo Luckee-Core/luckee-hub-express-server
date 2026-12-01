@@ -1,4 +1,6 @@
 import { spawnSync } from 'child_process';
+
+import { timedSync } from '../activity';
 import fs from 'fs';
 
 const CURSOR_FALLBACKS = [
@@ -8,7 +10,7 @@ const CURSOR_FALLBACKS = [
 ];
 
 const runCursor = (binary: string, flags: string[], workspaceFile: string): boolean => {
-  const result = spawnSync(binary, [...flags, workspaceFile], { stdio: 'ignore' });
+  const result = timedSync('cursor', workspaceFile, () => spawnSync(binary, [...flags, workspaceFile], { stdio: 'ignore' }));
   return result.status === 0;
 };
 
@@ -36,8 +38,10 @@ export const openCursorWorkspace = (
     }
   }
 
-  const openResult = spawnSync('open', ['-a', 'Cursor', '--args', ...flags, workspaceFile], {
-    stdio: 'ignore',
-  });
+  const openResult = timedSync('open Cursor', workspaceFile, () =>
+    spawnSync('open', ['-a', 'Cursor', '--args', ...flags, workspaceFile], {
+      stdio: 'ignore',
+    }),
+  );
   return openResult.status === 0;
 };

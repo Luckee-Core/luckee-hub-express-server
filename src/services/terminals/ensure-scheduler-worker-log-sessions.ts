@@ -1,6 +1,6 @@
 import { fetchSchedulerWorkers } from '../../utils/local-scheduler/fetch-scheduler-workers';
 import { mergeProjectConfig, readLocalConfig, readRegistry } from '../../utils/projects';
-import { isApiRunning } from '../../utils/projects/wait-for-project-ready';
+import { getListenerSnapshot, snapshotPortOwnedBy } from '../../utils/projects/listener-snapshot';
 import { hasProjectRole, isRoleSuppressed } from './session-registry';
 import { buildSchedulerWorkerLogPtyCommand, spawnProjectPty } from './spawn-project-pty';
 import type { TerminalSessionInfo } from './types';
@@ -52,7 +52,11 @@ export const ensureSchedulerWorkerLogSessions = async (
     return [];
   }
 
-  const schedulerHealthy = isApiRunning(schedulerMerged.apiPort, schedulerMerged.expressDir);
+  const schedulerHealthy = snapshotPortOwnedBy(
+    await getListenerSnapshot(),
+    schedulerMerged.apiPort,
+    schedulerMerged.expressDir,
+  );
   if (!schedulerHealthy) {
     return [];
   }

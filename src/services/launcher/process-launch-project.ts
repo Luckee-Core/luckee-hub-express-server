@@ -22,9 +22,9 @@ export type LaunchProjectError = { error: string; status: 400 | 500 };
  * Launch link (ADR 035): return the project's live web origin, or start what is missing
  * (storage when its data plane is `direct`, Express, Web) without opening Chrome.
  */
-export const processLaunchProject = (
+export const processLaunchProject = async (
   projectId: string,
-): LaunchProjectResult | LaunchProjectError => {
+): Promise<LaunchProjectResult | LaunchProjectError> => {
   const hubRoot = getHubRoot();
   const entry = readRegistry(hubRoot).find((project) => project.id === projectId);
   if (!entry) {
@@ -55,7 +55,7 @@ export const processLaunchProject = (
     return { status: 'starting', jobId: runningJobId, message: `Starting ${entry.name}...` };
   }
 
-  const state = probeProjectLaunchState(merged);
+  const state = await probeProjectLaunchState(merged);
   console.log('🔍 [launcher.processLaunchProject] Launch state', { projectId, ...state });
 
   if (state.expressOk && state.webUrl && (!state.storageNeeded || state.storageOk)) {
@@ -77,7 +77,7 @@ export const processLaunchProject = (
   // Express down → restart Web too so its injected API URL matches the port Run picks.
   const targets: ProjectRunTarget[] = state.expressOk ? ['web'] : ['express', 'web'];
 
-  const run = processRunEmbedded(projectId, { targets, openChrome: false });
+  const run = await processRunEmbedded(projectId, { targets, openChrome: false });
   if (!run) {
     return { error: 'Project not configured in Luckee Hub', status: 400 };
   }

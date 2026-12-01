@@ -11,7 +11,7 @@ import type { LocalDatabaseProbe } from './types';
 /**
  * Probe local Postgres status for a project.
  */
-export const processProbeLocalDatabase = (projectId: string): LocalDatabaseProbe => {
+export const processProbeLocalDatabase = async (projectId: string): Promise<LocalDatabaseProbe> => {
   console.log('🚀 [local-database.processProbeLocalDatabase] Starting probe', { projectId });
   const resolved = resolveProjectForDatabase(projectId, getHubRoot());
 
@@ -26,10 +26,10 @@ export const processProbeLocalDatabase = (projectId: string): LocalDatabaseProbe
     };
   }
 
-  const context = buildLocalDatabaseProbeContext(resolved);
+  const context = await buildLocalDatabaseProbeContext(resolved);
   const connection = getPostgresConnection(context.localDatabase);
 
-  const setupSteps = buildLocalDatabaseSetupSteps({
+  const setupSteps = await buildLocalDatabaseSetupSteps({
     localDatabase: context.localDatabase,
     expressEnvPath: context.expressEnvPath,
     databaseUrl: context.databaseUrl,

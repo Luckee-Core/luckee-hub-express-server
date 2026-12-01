@@ -1,7 +1,7 @@
 import fs from 'fs';
 
-import { isNextDevServerOnPort } from '../projects/port-probes';
-import { findOwnedNextWebUrl } from '../projects/wait-for-project-ready';
+import { getListenerSnapshot, snapshotPortOwnedBy } from '../projects/listener-snapshot';
+import { findOwnedNextWebUrlAsync, isNextDevServerAsync } from '../projects/probe-project-live-async';
 import { readResolvedProjectPorts } from '../projects/resolve-project-ports';
 import { applyWebOpenPath } from './apply-web-open-path';
 
@@ -24,16 +24,17 @@ const getAssignedWebPort = (
 /**
  * Resolve a project web URL from live probe on the assigned port, then trusted saved run output.
  */
-export const resolveProjectWebUrl = (
+export const resolveProjectWebUrl = async (
   projectId: string,
   webPortStart: number,
   webOpenPath?: string,
   webDir?: string,
-): string | undefined => {
+): Promise<string | undefined> => {
   const resolved = readResolvedProjectPorts(projectId);
   const assignedPort = getAssignedWebPort(webPortStart, resolved);
 
-  const liveUrl = findOwnedNextWebUrl(webDir);
+  const snapshot = await getListenerSnapshot({ force: true });
+  const liveUrl = await findOwnedNextWebUrlAsync(snapshot, webDir);
   if (liveUrl) {
     return applyWebOpenPath(liveUrl, webOpenPath);
   }
@@ -51,7 +52,10 @@ export const resolveProjectWebUrl = (
     const saved = fs.readFileSync(savedPath, 'utf8').trim();
     if (saved.startsWith('http://')) {
       const savedPort = Number(new URL(saved).port);
-      if (savedPort === assignedPort || isNextDevServerOnPort(savedPort, webDir)) {
+      if (
+        savedPort === assignedPort ||
+        (snapshotPortOwnedBy(snapshot, savedPort, webDir) && (await isNextDevServerAsync(savedPort)))
+      ) {
         return applyWebOpenPath(saved, webOpenPath);
       }
     }

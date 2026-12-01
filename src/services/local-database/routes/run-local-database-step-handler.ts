@@ -22,7 +22,7 @@ export const runLocalDatabaseStepHandler = async (req: Request, res: Response) =
   });
 
   try {
-    const result = processRunLocalDatabaseStep(projectId, stepId);
+    const result = await processRunLocalDatabaseStep(projectId, stepId);
     if ('error' in result) {
       console.log('📤 [local-database.runLocalDatabaseStepHandler] Sending response', {
         statusCode: result.status,

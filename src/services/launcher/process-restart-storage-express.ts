@@ -12,12 +12,12 @@ export type RestartStorageExpressResult = RunStorageExpressResult & {
  * Stop Storage Express (hub terminal and any listener on its port) and start it again.
  * When it was not running this is the same as Start.
  */
-export const processRestartStorageExpress = (
+export const processRestartStorageExpress = async (
   projectId: string,
-): RestartStorageExpressResult | { error: string; status: 400 | 500 } => {
+): Promise<RestartStorageExpressResult | { error: string; status: 400 | 500 }> => {
   console.log('🚀 [launcher.processRestartStorageExpress] Restarting storage', { projectId });
 
-  const closeResult = processCloseStorageExpress(projectId);
+  const closeResult = await processCloseStorageExpress(projectId);
   const wasRunning = !('error' in closeResult);
   if ('error' in closeResult && closeResult.error === 'Project has no Storage Express repo') {
     return closeResult;

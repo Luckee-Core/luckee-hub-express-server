@@ -15,9 +15,9 @@ export type CloseProjectResult = {
 /**
  * Kill project dev server terminals and stop hub-managed Postgres when idle.
  */
-export const processCloseProject = (
+export const processCloseProject = async (
   projectId: string,
-): CloseProjectResult | { error: string; status: 400 | 500 } => {
+): Promise<CloseProjectResult | { error: string; status: 400 | 500 }> => {
   console.log('🚀 [launcher.processCloseProject] Closing project', { projectId });
 
   const sessionIds = listSessions()
@@ -38,7 +38,7 @@ export const processCloseProject = (
       : 'No terminal sessions to close';
 
   if (resolveProjectForDatabase(projectId, getHubRoot())) {
-    const pgResult = processStopHubManagedPostgresWhenIdle(projectId);
+    const pgResult = await processStopHubManagedPostgresWhenIdle(projectId);
     if ('error' in pgResult) {
       return pgResult;
     }

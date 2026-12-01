@@ -17,19 +17,19 @@ const STOP_TIMEOUT_MS = 60 * 1000;
 /**
  * Run the registry-configured Postgres install command.
  */
-export const runPostgresInstallStep = (localDatabase: LocalDatabaseConfig): string => {
+export const runPostgresInstallStep = async (localDatabase: LocalDatabaseConfig): Promise<string> => {
   const installCommand = localDatabase.postgres?.installCommand;
   if (!installCommand) {
     throw new Error('Postgres install command is not configured');
   }
 
   const formula = getPostgresFormula(localDatabase.postgres);
-  if (formula && isConfiguredPostgresInstalled(localDatabase.postgres)) {
+  if (formula && (await isConfiguredPostgresInstalled(localDatabase.postgres))) {
     return `Postgres formula "${formula}" is already installed — use Start Postgres next`;
   }
 
   console.log('💾 [runPostgresInstallStep] Running install command', { installCommand });
-  runShellCommand(installCommand, {
+  await runShellCommand(installCommand, {
     env: BREW_ENV,
     timeoutMs: INSTALL_TIMEOUT_MS,
     inheritOutput: true,
@@ -41,7 +41,7 @@ export const runPostgresInstallStep = (localDatabase: LocalDatabaseConfig): stri
 /**
  * Run the registry-configured Postgres start command and wait for readiness.
  */
-export const runPostgresStartStep = (localDatabase: LocalDatabaseConfig): string => {
+export const runPostgresStartStep = async (localDatabase: LocalDatabaseConfig): Promise<string> => {
   const startCommand = localDatabase.postgres?.startCommand;
   if (!startCommand) {
     throw new Error('Postgres start command is not configured');
@@ -49,12 +49,12 @@ export const runPostgresStartStep = (localDatabase: LocalDatabaseConfig): string
 
   const connection = getPostgresConnection(localDatabase);
   console.log('💾 [runPostgresStartStep] Running start command', { startCommand });
-  runShellCommand(startCommand, {
+  await runShellCommand(startCommand, {
     env: BREW_ENV,
     timeoutMs: START_TIMEOUT_MS,
   });
   console.log('🔍 [runPostgresStartStep] Waiting for Postgres to accept connections');
-  const ready = waitForPostgres(connection);
+  const ready = await waitForPostgres(connection);
   if (!ready) {
     throw new Error(`Postgres did not become ready on ${connection.host}:${connection.port}`);
   }
@@ -65,7 +65,7 @@ export const runPostgresStartStep = (localDatabase: LocalDatabaseConfig): string
 /**
  * Run the registry-configured Postgres stop command.
  */
-export const runPostgresStopCommand = (localDatabase: LocalDatabaseConfig): string => {
+export const runPostgresStopCommand = async (localDatabase: LocalDatabaseConfig): Promise<string> => {
   const stopCommand = localDatabase.postgres?.stopCommand;
   if (!stopCommand) {
     throw new Error('Postgres stop command is not configured');
@@ -73,12 +73,12 @@ export const runPostgresStopCommand = (localDatabase: LocalDatabaseConfig): stri
 
   const connection = getPostgresConnection(localDatabase);
   console.log('💾 [runPostgresStopCommand] Running stop command', { stopCommand });
-  runShellCommand(stopCommand, {
+  await runShellCommand(stopCommand, {
     env: BREW_ENV,
     timeoutMs: STOP_TIMEOUT_MS,
   });
 
-  if (isPostgresRunning(connection)) {
+  if (await isPostgresRunning(connection)) {
     throw new Error(`Postgres is still running on ${connection.host}:${connection.port}`);
   }
 
@@ -89,11 +89,11 @@ export const runPostgresStopCommand = (localDatabase: LocalDatabaseConfig): stri
 /**
  * Run stop command and clear hub session tracking for one project.
  */
-export const runPostgresStopStep = (
+export const runPostgresStopStep = async (
   projectId: string,
   localDatabase: LocalDatabaseConfig,
-): string => {
-  const message = runPostgresStopCommand(localDatabase);
+): Promise<string> => {
+  const message = await runPostgresStopCommand(localDatabase);
   clearPostgresStartedByHub(projectId);
   return message;
 };
@@ -101,10 +101,10 @@ export const runPostgresStopStep = (
 /**
  * Run stop command and clear all hub Postgres session state.
  */
-export const runPostgresStopAndClearAllSession = (
+export const runPostgresStopAndClearAllSession = async (
   localDatabase: LocalDatabaseConfig,
-): string => {
-  const message = runPostgresStopCommand(localDatabase);
+): Promise<string> => {
+  const message = await runPostgresStopCommand(localDatabase);
   clearAllPostgresStartedByHub();
   return message;
 };

@@ -11,7 +11,7 @@ import { getHubRoot } from '../../../utils/projects/get-hub-root';
 /**
  * POST /api/launcher/projects/:id/run — spawn project dev servers.
  */
-export const runProjectHandler = (req: Request, res: Response): void => {
+export const runProjectHandler = async (req: Request, res: Response): Promise<void> => {
   const projectId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   if (!projectId) {
     res.status(400).json({ success: false, error: 'Project id required' });
@@ -46,7 +46,7 @@ export const runProjectHandler = (req: Request, res: Response): void => {
     openChrome,
   });
   try {
-    const result = processRunProject(projectId, resolvedTargets, openChrome);
+    const result = await processRunProject(projectId, resolvedTargets, openChrome);
     if (!result) {
       console.log('📤 [launcher.runProjectHandler] Sending response', { statusCode: 400 });
       res.status(400).json({ success: false, error: 'Project not configured' });

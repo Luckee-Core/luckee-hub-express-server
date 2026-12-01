@@ -5,7 +5,7 @@ import { processRestartStorageExpress } from '../process-restart-storage-express
 /**
  * POST /api/launcher/projects/:id/restart-storage-express — stop and start Storage Express.
  */
-export const restartStorageExpressHandler = (req: Request, res: Response): void => {
+export const restartStorageExpressHandler = async (req: Request, res: Response): Promise<void> => {
   const projectId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   if (!projectId) {
     res.status(400).json({ success: false, error: 'Project id required' });
@@ -14,7 +14,7 @@ export const restartStorageExpressHandler = (req: Request, res: Response): void 
 
   console.log('📥 [launcher.restartStorageExpressHandler] Request received', { projectId });
   try {
-    const result = processRestartStorageExpress(projectId);
+    const result = await processRestartStorageExpress(projectId);
     if ('error' in result) {
       console.log('📤 [launcher.restartStorageExpressHandler] Sending response', {
         statusCode: result.status,

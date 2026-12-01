@@ -1,5 +1,4 @@
 import os from 'os';
-import { execSync } from 'child_process';
 
 import type { PostgresConnection } from './get-postgres-connection';
 import { runShellCommandQuiet } from './run-shell-command';
@@ -19,8 +18,8 @@ export const buildDatabaseUrl = (
 /**
  * Check whether Postgres is accepting connections.
  */
-export const isPostgresRunning = (connection: PostgresConnection): boolean => {
-  const result = runShellCommandQuiet(
+export const isPostgresRunning = async (connection: PostgresConnection): Promise<boolean> => {
+  const result = await runShellCommandQuiet(
     `pg_isready -h ${connection.host} -p ${connection.port} -q`,
   );
   return result !== null;
@@ -29,15 +28,15 @@ export const isPostgresRunning = (connection: PostgresConnection): boolean => {
 /**
  * Check whether a logical database exists in the cluster.
  */
-export const databaseExists = (
+export const databaseExists = async (
   databaseName: string,
   connection: PostgresConnection,
-): boolean => {
+): Promise<boolean> => {
   if (!validateDatabaseName(databaseName)) {
     return false;
   }
   const user = os.userInfo().username;
-  const out = runShellCommandQuiet(
+  const out = await runShellCommandQuiet(
     `psql -h ${connection.host} -p ${connection.port} -U ${user} -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='${databaseName}'"`,
   );
   return out === '1';
@@ -46,11 +45,11 @@ export const databaseExists = (
 /**
  * Check whether all expected public tables exist.
  */
-export const schemaReady = (
+export const schemaReady = async (
   databaseName: string,
   expectedTables: string[],
   connection: PostgresConnection,
-): boolean => {
+): Promise<boolean> => {
   if (expectedTables.length === 0 || !validateDatabaseName(databaseName)) {
     return false;
   }
@@ -60,17 +59,17 @@ export const schemaReady = (
 /**
  * Check whether specific public tables exist.
  */
-export const tablesExist = (
+export const tablesExist = async (
   databaseName: string,
   tables: string[],
   connection: PostgresConnection,
-): boolean => {
+): Promise<boolean> => {
   if (tables.length === 0 || !validateDatabaseName(databaseName)) {
     return false;
   }
   const databaseUrl = buildDatabaseUrl(databaseName, connection);
   for (const table of tables) {
-    const out = runShellCommandQuiet(
+    const out = await runShellCommandQuiet(
       `psql "${databaseUrl}" -tAc "SELECT to_regclass('public.${table}') IS NOT NULL"`,
     );
     if (out !== 't') {
@@ -83,17 +82,17 @@ export const tablesExist = (
 /**
  * Poll pg_isready until Postgres accepts connections or timeout elapses.
  */
-export const waitForPostgres = (
+export const waitForPostgres = async (
   connection: PostgresConnection,
   timeoutMs = 10_000,
   intervalMs = 500,
-): boolean => {
+): Promise<boolean> => {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if (isPostgresRunning(connection)) {
+    if (await isPostgresRunning(connection)) {
       return true;
     }
-    execSync(`sleep ${intervalMs / 1000}`);
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
   }
   return isPostgresRunning(connection);
 };

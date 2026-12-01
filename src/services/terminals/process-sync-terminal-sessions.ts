@@ -1,6 +1,7 @@
 import path from 'path';
 
 import { mergeProjectConfig, readLocalConfig, readRegistry } from '../../utils/projects';
+import { getListenerSnapshot } from '../../utils/projects/listener-snapshot';
 import { ensureProjectTerminalSessions } from './ensure-project-terminal-sessions';
 import { ensureSchedulerWorkerLogSessions } from './ensure-scheduler-worker-log-sessions';
 import { pruneStaleStatusSessions } from './prune-stale-status-sessions';
@@ -9,6 +10,8 @@ import type { TerminalSessionInfo } from './types';
 
 /**
  * Restore in-memory PTY sessions and open status tabs for projects already running on configured ports.
+ * Takes one fresh async listener snapshot (2 lsof calls) for every project instead of synchronous
+ * per-port probes, which froze the hub for 15–45s (ADR 037, Issue 1).
  */
 export const processSyncTerminalSessions = async (): Promise<TerminalSessionInfo[]> => {
   console.log('🚀 Syncing terminal sessions with running project ports...');
@@ -16,6 +19,7 @@ export const processSyncTerminalSessions = async (): Promise<TerminalSessionInfo
   const hubRoot = path.resolve(__dirname, '../../..');
   const registry = readRegistry(hubRoot);
   const localConfig = readLocalConfig(hubRoot);
+  const snapshot = await getListenerSnapshot({ force: true });
 
   for (const entry of registry) {
     const local = localConfig.projects?.[entry.id];
@@ -28,12 +32,13 @@ export const processSyncTerminalSessions = async (): Promise<TerminalSessionInfo
       continue;
     }
 
-    pruneStaleStatusSessions(merged);
-    ensureProjectTerminalSessions({
+    await pruneStaleStatusSessions(merged, snapshot);
+    await ensureProjectTerminalSessions({
       entry,
       local,
       localConfig,
       orphan: true,
+      snapshot,
     });
   }
 

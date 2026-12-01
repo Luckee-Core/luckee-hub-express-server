@@ -20,10 +20,10 @@ import type { LocalDatabaseStepResult } from './types';
 /**
  * Execute a single local database setup step by id.
  */
-export const processRunLocalDatabaseStep = (
+export const processRunLocalDatabaseStep = async (
   projectId: string,
   stepId: string,
-): LocalDatabaseStepResult | { error: string; status: 400 | 500 } => {
+): Promise<LocalDatabaseStepResult | { error: string; status: 400 | 500 }> => {
   console.log('🚀 [local-database.processRunLocalDatabaseStep] Starting step', {
     projectId,
     stepId,
@@ -42,7 +42,7 @@ export const processRunLocalDatabaseStep = (
     return { error: 'Project not configured for local database', status: 400 };
   }
 
-  const context = buildLocalDatabaseProbeContext(resolved);
+  const context = await buildLocalDatabaseProbeContext(resolved);
   const stepInput = {
     localDatabase: context.localDatabase,
     expressEnvPath: context.expressEnvPath,
@@ -69,7 +69,7 @@ export const processRunLocalDatabaseStep = (
 
     try {
       console.log('💾 [local-database.processRunLocalDatabaseStep] Stopping Postgres');
-      const message = runPostgresStopAndClearAllSession(localDatabase);
+      const message = await runPostgresStopAndClearAllSession(localDatabase);
       clearAllPostgresConsumers();
       console.log('✅ [local-database.processRunLocalDatabaseStep] Step complete', {
         projectId,
@@ -87,7 +87,7 @@ export const processRunLocalDatabaseStep = (
     }
   }
 
-  const step = findLocalDatabaseSetupStep(stepInput, stepId);
+  const step = await findLocalDatabaseSetupStep(stepInput, stepId);
   if (!step) {
     return { error: `Unknown setup step: ${stepId}`, status: 400 };
   }
@@ -100,19 +100,19 @@ export const processRunLocalDatabaseStep = (
 
     if (stepId === 'postgres-install') {
       console.log('💾 [local-database.processRunLocalDatabaseStep] Installing Postgres');
-      message = runPostgresInstallStep(localDatabase);
+      message = await runPostgresInstallStep(localDatabase);
     } else if (stepId === 'postgres-start') {
       console.log('💾 [local-database.processRunLocalDatabaseStep] Starting Postgres');
-      message = runPostgresStartStep(localDatabase);
+      message = await runPostgresStartStep(localDatabase);
       const formula = getPostgresFormula(localDatabase.postgres);
       if (formula) {
         markPostgresStartedByHub(projectId, formula);
       }
     } else if (stepId === 'createdb') {
-      message = runCreatedbStep(localDatabase.databaseName);
+      message = await runCreatedbStep(localDatabase.databaseName);
     } else if (stepId.startsWith('migration-')) {
       const file = stepId.slice('migration-'.length);
-      message = runMigrationStep(
+      message = await runMigrationStep(
         databaseRepoDir,
         databaseUrl,
         localDatabase.migrationsDir,
@@ -143,9 +143,9 @@ export const processRunLocalDatabaseStep = (
 /**
  * Run all currently runnable setup steps in registry order.
  */
-export const processRunAllLocalDatabaseSteps = (
+export const processRunAllLocalDatabaseSteps = async (
   projectId: string,
-): LocalDatabaseStepResult[] | { error: string; status: 400 | 500 } => {
+): Promise<LocalDatabaseStepResult[] | { error: string; status: 400 | 500 }> => {
   console.log('🚀 [local-database.processRunAllLocalDatabaseSteps] Starting setup', { projectId });
 
   const resolved = resolveProjectForDatabase(projectId, getHubRoot());
@@ -157,8 +157,8 @@ export const processRunAllLocalDatabaseSteps = (
   const maxIterations = 20;
 
   for (let iteration = 0; iteration < maxIterations; iteration += 1) {
-    const context = buildLocalDatabaseProbeContext(resolved);
-    const steps = buildLocalDatabaseSetupSteps({
+    const context = await buildLocalDatabaseProbeContext(resolved);
+    const steps = await buildLocalDatabaseSetupSteps({
       localDatabase: context.localDatabase,
       expressEnvPath: context.expressEnvPath,
       databaseUrl: context.databaseUrl,
@@ -176,7 +176,7 @@ export const processRunAllLocalDatabaseSteps = (
       break;
     }
 
-    const result = processRunLocalDatabaseStep(projectId, nextStep.id);
+    const result = await processRunLocalDatabaseStep(projectId, nextStep.id);
     if ('error' in result) {
       return result;
     }

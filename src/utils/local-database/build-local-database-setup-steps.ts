@@ -65,11 +65,11 @@ const getMigrationTablesForIndex = (
   return expectedTables.slice(start, start + tablesPerMigration);
 };
 
-const isMigrationApplied = (
+const isMigrationApplied = async (
   localDatabase: LocalDatabaseConfig,
   index: number,
   connection: ReturnType<typeof getPostgresConnection>,
-): boolean => {
+): Promise<boolean> => {
   const expectedTables = localDatabase.expectedTables ?? [];
   const migrationTables = getMigrationTablesForIndex(
     expectedTables,
@@ -85,7 +85,7 @@ const isMigrationApplied = (
 /**
  * Steps shown on the hub detail page — mirrors runnable setup actions.
  */
-export const buildLocalDatabaseSetupSteps = ({
+export const buildLocalDatabaseSetupSteps = async ({
   localDatabase,
   expressEnvPath,
   databaseUrl,
@@ -93,7 +93,7 @@ export const buildLocalDatabaseSetupSteps = ({
   databaseExists: dbExists,
   schemaReady: tablesReady,
   envConfigured: envOk,
-}: BuildLocalDatabaseSetupStepsInput): LocalDatabaseSetupStep[] => {
+}: BuildLocalDatabaseSetupStepsInput): Promise<LocalDatabaseSetupStep[]> => {
   const { databaseName, migrationsDir, migrationFiles } = localDatabase;
   const connection = getPostgresConnection(localDatabase);
   const postgresConfig = localDatabase.postgres;
@@ -101,7 +101,7 @@ export const buildLocalDatabaseSetupSteps = ({
 
   const hasInstallCommand = !!postgresConfig?.installCommand;
   const hasStartCommand = !!postgresConfig?.startCommand;
-  const postgresInstalled = isConfiguredPostgresInstalled(postgresConfig);
+  const postgresInstalled = await isConfiguredPostgresInstalled(postgresConfig);
 
   if (hasInstallCommand) {
     const skipped = postgresInstalled && !postgresRunning;
@@ -170,20 +170,23 @@ export const buildLocalDatabaseSetupSteps = ({
     }),
   );
 
+  // Checked once per migration (async psql), then reused by both passes below.
+  const appliedByIndex = await Promise.all(
+    migrationFiles.map(
+      async (_file, index) => tablesReady || (dbExists && (await isMigrationApplied(localDatabase, index, connection))),
+    ),
+  );
+
   let firstPendingMigrationIndex = -1;
   migrationFiles.forEach((file, index) => {
-    const applied =
-      tablesReady ||
-      (dbExists && isMigrationApplied(localDatabase, index, connection));
+    const applied = appliedByIndex[index];
     if (!applied && firstPendingMigrationIndex === -1) {
       firstPendingMigrationIndex = index;
     }
   });
 
   migrationFiles.forEach((file, index) => {
-    const applied =
-      tablesReady ||
-      (dbExists && isMigrationApplied(localDatabase, index, connection));
+    const applied = appliedByIndex[index];
     let status: LocalDatabaseSetupStepStatus = 'done';
     if (!applied) {
       if (!postgresRunning || !dbExists) {
@@ -239,8 +242,8 @@ export const buildLocalDatabaseSetupSteps = ({
 /**
  * Find a setup step by id from the current probe context.
  */
-export const findLocalDatabaseSetupStep = (
+export const findLocalDatabaseSetupStep = async (
   input: BuildLocalDatabaseSetupStepsInput,
   stepId: string,
-): LocalDatabaseSetupStep | undefined =>
-  buildLocalDatabaseSetupSteps(input).find((step) => step.id === stepId);
+): Promise<LocalDatabaseSetupStep | undefined> =>
+  (await buildLocalDatabaseSetupSteps(input)).find((step) => step.id === stepId);

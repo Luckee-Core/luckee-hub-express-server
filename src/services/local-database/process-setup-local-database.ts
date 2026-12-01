@@ -9,12 +9,12 @@ import type { LocalDatabaseSetupResult } from './types';
 /**
  * Create database, apply migrations, and configure .env for a project.
  */
-export const processSetupLocalDatabase = (
+export const processSetupLocalDatabase = async (
   projectId: string,
-): LocalDatabaseSetupResult | { error: string; status: 400 | 500 } => {
+): Promise<LocalDatabaseSetupResult | { error: string; status: 400 | 500 }> => {
   console.log('🚀 [local-database.processSetupLocalDatabase] Starting setup', { projectId });
 
-  const results = processRunAllLocalDatabaseSteps(projectId);
+  const results = await processRunAllLocalDatabaseSteps(projectId);
   if ('error' in results) {
     return results;
   }
@@ -24,7 +24,7 @@ export const processSetupLocalDatabase = (
     return { error: 'Project not configured for local database', status: 400 };
   }
 
-  const context = buildLocalDatabaseProbeContext(resolved);
+  const context = await buildLocalDatabaseProbeContext(resolved);
   const migrationsApplied = results
     .filter((result) => result.stepId.startsWith('migration-'))
     .map((result) => result.stepId.slice('migration-'.length));

@@ -4,12 +4,12 @@ import type { LocalDatabaseCleanupResult } from './types';
 /**
  * Stop hub-managed Postgres when the hub tab closes or cleanup is requested.
  */
-export const processCleanupLocalDatabase = (
+export const processCleanupLocalDatabase = async (
   projectId: string,
-): LocalDatabaseCleanupResult | { error: string; status: 400 | 500 } => {
+): Promise<LocalDatabaseCleanupResult | { error: string; status: 400 | 500 }> => {
   console.log('🚀 [local-database.processCleanupLocalDatabase] Starting cleanup', { projectId });
 
-  const result = processStopHubManagedPostgresWhenIdle(projectId);
+  const result = await processStopHubManagedPostgresWhenIdle(projectId);
   if ('error' in result) {
     return result;
   }

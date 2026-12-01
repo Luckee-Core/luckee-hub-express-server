@@ -14,16 +14,27 @@ export const openCursorHandler = (req: Request, res: Response): void => {
 
   console.log('📥 [launcher.openCursorHandler] Request received', { projectId });
   try {
-    const ok = processOpenCursor(projectId);
-    if (!ok) {
-      console.log('📤 [launcher.openCursorHandler] Sending response', { statusCode: 400 });
-      res.status(400).json({ success: false, error: 'Project not configured' });
+    const result = processOpenCursor(projectId);
+    if (!result.ok) {
+      const statusCode = result.reason === 'launch-failed' ? 500 : 400;
+      console.log('📤 [launcher.openCursorHandler] Sending response', {
+        statusCode,
+        reason: result.reason,
+      });
+      res.status(statusCode).json({ success: false, error: result.error });
       return;
     }
 
-    console.log('✅ [launcher.openCursorHandler] Cursor opened', { projectId });
+    console.log('✅ [launcher.openCursorHandler] Cursor opened', {
+      projectId,
+      workspaceFile: result.workspaceFile,
+      createdWorkspace: result.createdWorkspace,
+    });
     console.log('📤 [launcher.openCursorHandler] Sending response', { statusCode: 200 });
-    res.status(200).json({ success: true });
+    res.status(200).json({
+      success: true,
+      data: { workspaceFile: result.workspaceFile, createdWorkspace: result.createdWorkspace },
+    });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     console.error('❌ [launcher.openCursorHandler] Failed to open Cursor', { projectId, message });

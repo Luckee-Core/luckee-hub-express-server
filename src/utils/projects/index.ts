@@ -10,7 +10,12 @@ export {
 export { mergeProjectConfig } from './merge-project-config';
 export { shouldStartStorageWithRun } from './should-start-storage-with-run';
 export { resolveProjectWorkspaceFile } from './resolve-project-workspace-file';
+export { ensureProjectWorkspaceFile } from './ensure-project-workspace-file';
+export type { EnsureProjectWorkspaceFileResult } from './ensure-project-workspace-file';
 export { probeProjectStatus } from './probe-project-status';
+export { probeProjectLiveAsync } from './probe-project-live-async';
+export type { ProjectLiveResult } from './probe-project-live-async';
+export { getListenerSnapshot } from './listener-snapshot';
 export { buildNvmShellPrefix, shellEscape } from './build-nvm-shell-prefix';
 export { runNvmShellCommand } from './run-nvm-shell-command';
 export { cloneGitRepo } from './clone-git-repo';

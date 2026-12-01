@@ -9,6 +9,7 @@ import type {
 import { resolveLiveApiPort } from './resolve-project-ports';
 import { findOwnedNextWebUrl, isApiRunning } from './wait-for-project-ready';
 import { apiDepsInstalled, detectApiRuntime } from './detect-api-runtime';
+import type { ProjectLiveResult } from './probe-project-live-async';
 import {
   getExpressRegistryRepo,
   getStorageExpressRegistryRepo,
@@ -24,6 +25,8 @@ const hasNodeModules = (p?: string): boolean => dirExists(p && `${p}/node_module
 type ProbeProjectStatusOptions = {
   /** When false, skip curl/lsof health checks (instant catalog load). */
   liveProbe?: boolean;
+  /** Precomputed async live probe (probeProjectLiveAsync); skips the blocking sync checks. */
+  live?: ProjectLiveResult;
 };
 
 type ProbeProjectStatusResult = {
@@ -42,7 +45,8 @@ export const probeProjectStatus = (
   local?: ProjectLocalEntry,
   options: ProbeProjectStatusOptions = {},
 ): ProbeProjectStatusResult => {
-  const liveProbe = options.liveProbe ?? false;
+  const liveProbe = (options.liveProbe ?? false) || !!options.live;
+  const live = options.live;
   const hasWeb = projectHasNextjsRepo(registry);
   const hasExpress = projectHasExpressRepo(registry);
   const hasStorage = projectHasStorageExpressRepo(registry);
@@ -137,18 +141,19 @@ export const probeProjectStatus = (
   }
 
   const registryApiPort = expressRepo?.defaultApiPort ?? 0;
-  const resolvedApiPort = hasExpress
-    ? resolveLiveApiPort(registry.id, registryApiPort, local.expressDir)
-    : undefined;
+  const resolvedApiPort = !hasExpress
+    ? undefined
+    : live
+      ? live.apiPort
+      : resolveLiveApiPort(registry.id, registryApiPort, local.expressDir);
   const apiRunning = !hasExpress || resolvedApiPort !== undefined;
 
   const storagePort = storageRepo?.defaultApiPort ?? 0;
-  const storageRunning =
-    !hasStorage ||
-    (storagePort > 0 &&
-      isApiRunning(storagePort, local.storageExpressDir));
+  const storageRunning = live
+    ? live.storageRunning
+    : !hasStorage || (storagePort > 0 && isApiRunning(storagePort, local.storageExpressDir));
 
-  const webUrl = hasWeb ? findOwnedNextWebUrl(local.webDir) : undefined;
+  const webUrl = !hasWeb ? undefined : live ? live.webUrl : findOwnedNextWebUrl(local.webDir);
   const webRunning = hasWeb && !!webUrl;
 
   if (hasExpress) {

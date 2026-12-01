@@ -1,13 +1,15 @@
 import {
   getStorageExpressRegistryRepo,
-  killPortListenersOwnedByDir,
   mergeProjectConfig,
   projectHasStorageExpressRepo,
   readLocalConfig,
   readRegistry,
-  waitForPortRelease,
 } from '../../utils/projects';
 import { getHubRoot } from '../../utils/projects/get-hub-root';
+import {
+  killPortListenersOwnedByDirAsync,
+  waitForPortReleaseAsync,
+} from '../../utils/projects/port-probes-async';
 import { killSession, listSessionRecords, suppressRole } from '../terminals/session-registry';
 
 export type CloseStorageExpressResult = {
@@ -21,9 +23,9 @@ export type CloseStorageExpressResult = {
  * storage port whose cwd is under the storage repo (covers servers started outside the hub,
  * and nodemon/ts-node children that survive the PTY being killed).
  */
-export const processCloseStorageExpress = (
+export const processCloseStorageExpress = async (
   projectId: string,
-): CloseStorageExpressResult | { error: string; status: 400 } => {
+): Promise<CloseStorageExpressResult | { error: string; status: 400 }> => {
   console.log('🚀 [launcher.processCloseStorageExpress] Closing storage', { projectId });
 
   const hubRoot = getHubRoot();
@@ -48,9 +50,9 @@ export const processCloseStorageExpress = (
   const storagePort = getStorageExpressRegistryRepo(entry)?.defaultApiPort ?? 3010;
   let killedListenerCount = 0;
   if (merged?.storageExpressDir && storagePort > 0) {
-    killedListenerCount = killPortListenersOwnedByDir(storagePort, merged.storageExpressDir);
+    killedListenerCount = await killPortListenersOwnedByDirAsync(storagePort, merged.storageExpressDir);
     if (killedListenerCount > 0 || sessionIds.length > 0) {
-      waitForPortRelease(storagePort);
+      await waitForPortReleaseAsync(storagePort);
     }
   }
 

@@ -1,6 +1,8 @@
 import { execSync } from 'child_process';
 import path from 'path';
 
+import { timedAsync, timedSync } from '../activity';
+
 /** Next.js HEAD probe timeout (sync curl — keep short so the hub event loop is not held). */
 const PROBE_CURL_MAX_SECONDS = 2;
 
@@ -9,7 +11,9 @@ const PROBE_CURL_MAX_SECONDS = 2;
  */
 export const portListening = (port: number): boolean => {
   try {
-    execSync(`lsof -iTCP:${port} -sTCP:LISTEN -t`, { stdio: 'ignore' });
+    timedSync('lsof', `listening :${port}`, () =>
+      execSync(`lsof -iTCP:${port} -sTCP:LISTEN -t`, { stdio: 'ignore' }),
+    );
     return true;
   } catch {
     return false;
@@ -21,10 +25,12 @@ export const portListening = (port: number): boolean => {
  */
 export const listListeningTcpPorts = (): number[] => {
   try {
-    const raw = execSync('lsof -nP -iTCP -sTCP:LISTEN', {
-      encoding: 'utf8',
-      timeout: 2000,
-    });
+    const raw = timedSync('lsof', 'all TCP listeners', () =>
+      execSync('lsof -nP -iTCP -sTCP:LISTEN', {
+        encoding: 'utf8',
+        timeout: 2000,
+      }),
+    );
     const ports = new Set<number>();
     for (const line of raw.split('\n')) {
       const match = line.match(/:(\d+)\s+\(LISTEN\)/);
@@ -40,10 +46,12 @@ export const listListeningTcpPorts = (): number[] => {
 
 const getListeningPidsOnPort = (port: number): string[] => {
   try {
-    const pidRaw = execSync(`lsof -iTCP:${port} -sTCP:LISTEN -t`, {
-      encoding: 'utf8',
-      timeout: 1000,
-    });
+    const pidRaw = timedSync('lsof', `pids on :${port}`, () =>
+      execSync(`lsof -iTCP:${port} -sTCP:LISTEN -t`, {
+        encoding: 'utf8',
+        timeout: 1000,
+      }),
+    );
     return [...new Set(pidRaw.trim().split('\n').map((pid) => pid.trim()).filter(Boolean))];
   } catch {
     return [];
@@ -60,10 +68,12 @@ const cwdOwnedByProjectDir = (cwd: string, projectDir: string): boolean => {
 
 const getPidCwd = (pid: string): string | null => {
   try {
-    const cwdOut = execSync(`lsof -a -p ${pid} -d cwd -Fn`, {
-      encoding: 'utf8',
-      timeout: 1000,
-    });
+    const cwdOut = timedSync('lsof', `cwd of pid ${pid}`, () =>
+      execSync(`lsof -a -p ${pid} -d cwd -Fn`, {
+        encoding: 'utf8',
+        timeout: 1000,
+      }),
+    );
     const line = cwdOut.split('\n').find((entry) => entry.startsWith('n'));
     if (!line) {
       return null;
@@ -79,10 +89,12 @@ const getPidCwd = (pid: string): string | null => {
  */
 const getListeningProcessCwds = (port: number): string[] => {
   try {
-    const pidRaw = execSync(`lsof -iTCP:${port} -sTCP:LISTEN -t`, {
-      encoding: 'utf8',
-      timeout: 1000,
-    });
+    const pidRaw = timedSync('lsof', `pids on :${port}`, () =>
+      execSync(`lsof -iTCP:${port} -sTCP:LISTEN -t`, {
+        encoding: 'utf8',
+        timeout: 1000,
+      }),
+    );
     const pids = [...new Set(pidRaw.trim().split('\n').map((pid) => pid.trim()).filter(Boolean))];
     const cwds: string[] = [];
     for (const pid of pids) {
@@ -123,7 +135,7 @@ export const killPortListenersOwnedByDir = (port: number, ownerDir: string): num
       continue;
     }
     try {
-      execSync(`kill -TERM ${pid}`, { stdio: 'ignore', timeout: 2000 });
+      timedSync('kill', `TERM ${pid}`, () => execSync(`kill -TERM ${pid}`, { stdio: 'ignore', timeout: 2000 }));
       killed += 1;
     } catch {
       // Process may already be gone.
@@ -141,7 +153,9 @@ export const waitForPortRelease = (port: number, maxAttempts = 15, intervalMs = 
       return true;
     }
     try {
-      execSync(`sleep ${intervalMs / 1000}`, { stdio: 'ignore', timeout: intervalMs + 500 });
+      timedSync('sleep', `waiting for :${port} to free`, () =>
+        execSync(`sleep ${intervalMs / 1000}`, { stdio: 'ignore', timeout: intervalMs + 500 }),
+      );
     } catch {
       // ignore
     }
@@ -151,10 +165,12 @@ export const waitForPortRelease = (port: number, maxAttempts = 15, intervalMs = 
 
 const curlProbe = (args: string): string | null => {
   try {
-    return execSync(`curl -fsS --max-time ${PROBE_CURL_MAX_SECONDS} ${args} 2>/dev/null`, {
-      encoding: 'utf8',
-      timeout: 1000,
-    });
+    return timedSync('curl', args, () =>
+      execSync(`curl -fsS --max-time ${PROBE_CURL_MAX_SECONDS} ${args} 2>/dev/null`, {
+        encoding: 'utf8',
+        timeout: 1000,
+      }),
+    );
   } catch {
     return null;
   }
@@ -176,9 +192,15 @@ export const API_HEALTH_TIMEOUT_MS = 10_000;
  */
 export const fetchApiHealth = async (apiPort: number, healthPath: string): Promise<boolean> => {
   try {
-    const response = await fetch(`http://127.0.0.1:${apiPort}${healthPath}`, {
-      signal: AbortSignal.timeout(API_HEALTH_TIMEOUT_MS),
-    });
+    const response = await timedAsync(
+      'health check',
+      `:${apiPort}${healthPath}`,
+      () =>
+        fetch(`http://127.0.0.1:${apiPort}${healthPath}`, {
+          signal: AbortSignal.timeout(API_HEALTH_TIMEOUT_MS),
+        }),
+      'http',
+    );
     return response.ok;
   } catch {
     return false;

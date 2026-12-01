@@ -4,10 +4,10 @@ import { validateDatabaseName } from '../validate-database-name';
 /**
  * Create a Postgres database with createdb.
  */
-export const runCreatedbStep = (databaseName: string): string => {
+export const runCreatedbStep = async (databaseName: string): Promise<string> => {
   if (!validateDatabaseName(databaseName)) {
     throw new Error('Invalid database name');
   }
-  runShellCommand(`createdb "${databaseName}"`);
+  await runShellCommand(`createdb "${databaseName}"`);
   return `Database "${databaseName}" created`;
 };

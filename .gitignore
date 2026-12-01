@@ -34,3 +34,6 @@ Thumbs.db
 
 # Misc
 .cache/
+
+# Activity monitor history (ADR 037)
+data/activity/

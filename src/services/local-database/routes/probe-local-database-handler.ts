@@ -13,7 +13,7 @@ export const probeLocalDatabaseHandler = async (req: Request, res: Response) => 
 
   console.log('📥 [local-database.probeLocalDatabaseHandler] Request received', { projectId });
   try {
-    const probe = processProbeLocalDatabase(projectId);
+    const probe = await processProbeLocalDatabase(projectId);
     console.log('✅ [local-database.probeLocalDatabaseHandler] Probe complete', { projectId });
     console.log('📤 [local-database.probeLocalDatabaseHandler] Sending response', { statusCode: 200 });
     return res.status(200).json({ success: true, data: probe });

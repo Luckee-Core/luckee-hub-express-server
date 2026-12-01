@@ -2,6 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import { spawnSync } from 'child_process';
 
+import { timedSync } from '../activity';
+
 export type CloneGitRepoResult = 'cloned' | 'skipped';
 
 /**
@@ -23,7 +25,7 @@ export const cloneGitRepo = (repoUrl: string, destDir: string): CloneGitRepoResu
   }
 
   const cloneUrl = repoUrl.endsWith('.git') ? repoUrl : `${repoUrl}.git`;
-  const result = spawnSync('git', ['clone', cloneUrl, destDir], { encoding: 'utf8' });
+  const result = timedSync('git clone', cloneUrl, () => spawnSync('git', ['clone', cloneUrl, destDir], { encoding: 'utf8' }));
   if (result.status !== 0) {
     const message = result.stderr?.trim() || result.stdout?.trim() || `git clone failed for ${repoUrl}`;
     throw new Error(message);

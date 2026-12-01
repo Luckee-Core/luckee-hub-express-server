@@ -31,6 +31,7 @@ ADRs for **luckee-hub-express-server** (forked from express-server-template).
 34. [034 – Integrations platform (Hub registry Phase 0)](./034-integrations-platform-hub.md) — integration-manager, on-device-express-dispatcher, MISLM storage ports.
 35. [035 – Launch links](./035-launch-links.md) — `GET /launch/:projectId?path=` opens a project at its live web port, starting API/Web first if needed.
 36. [036 – Add from Code Control](./036-add-from-code-control.md) — Import a Code Control software system (repos, ports, migrations) into the registry through the main gateway.
+37. [037 – Activity monitor](./037-activity-monitor.md) — Per-request operations with timed steps and event-loop freeze detection; no synchronous shell work on request paths.
 
 ## How to use
 

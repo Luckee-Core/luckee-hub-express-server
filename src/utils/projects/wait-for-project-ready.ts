@@ -6,6 +6,7 @@ import {
   listListeningTcpPorts,
   portListening,
 } from './port-probes';
+import { getListenerSnapshot, snapshotPortOwnedBy } from './listener-snapshot';
 
 /** Next.js dev starts here and walks forward when the port is taken. */
 export const WEB_PORT_WALK_START = 3000;
@@ -51,7 +52,8 @@ export const waitForExpressHealth = async (
   const deadline = Date.now() + maxSeconds * 1000;
   let lastHealthCallAt = 0;
   while (Date.now() < deadline) {
-    if (!isApiRunning(apiPort, ownerDir)) {
+    // Async listener snapshot, not sync lsof: this loop runs every second for up to 3 min (ADR 037).
+    if (!snapshotPortOwnedBy(await getListenerSnapshot({ force: true }), apiPort, ownerDir)) {
       await sleep(1000);
       continue;
     }

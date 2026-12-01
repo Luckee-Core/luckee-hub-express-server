@@ -13,9 +13,9 @@ type StopWhenIdleResult =
 /**
  * Remove a project consumer and stop Postgres when no consumers remain and the hub started it.
  */
-export const processStopHubManagedPostgresWhenIdle = (
+export const processStopHubManagedPostgresWhenIdle = async (
   projectId: string,
-): StopWhenIdleResult => {
+): Promise<StopWhenIdleResult> => {
   removePostgresConsumer(projectId);
 
   if (!shouldStopPostgresAfterClose()) {
@@ -36,7 +36,7 @@ export const processStopHubManagedPostgresWhenIdle = (
   }
 
   try {
-    const message = runPostgresStopAndClearAllSession(resolved.localDatabase);
+    const message = await runPostgresStopAndClearAllSession(resolved.localDatabase);
     console.log('✅ [local-database.processStopHubManagedPostgresWhenIdle] Postgres stopped', {
       projectId,
     });

@@ -32,11 +32,11 @@ type BuildLocalDatabaseProbeContextInput = {
 /**
  * Build probe flags and paths used by setup step builders and runners.
  */
-export const buildLocalDatabaseProbeContext = ({
+export const buildLocalDatabaseProbeContext = async ({
   entry,
   merged,
   localDatabase,
-}: BuildLocalDatabaseProbeContextInput): LocalDatabaseProbeContext => {
+}: BuildLocalDatabaseProbeContextInput): Promise<LocalDatabaseProbeContext> => {
   const connection = getPostgresConnection(localDatabase);
   const databaseRepoDir = resolveDatabaseRepoDir(merged, localDatabase);
   const envRepo = localDatabase.envRepo ?? 'express';
@@ -49,11 +49,11 @@ export const buildLocalDatabaseProbeContext = ({
     : path.basename(databaseRepoDir ?? merged.expressDir ?? 'express') + '/.env';
   const expectedTables = localDatabase.expectedTables ?? [];
   const databaseUrl = buildDatabaseUrl(localDatabase.databaseName, connection);
-  const postgresRunning = isPostgresRunning(connection);
-  const dbExists = postgresRunning && databaseExists(localDatabase.databaseName, connection);
+  const postgresRunning = await isPostgresRunning(connection);
+  const dbExists = postgresRunning && (await databaseExists(localDatabase.databaseName, connection));
   const tablesReady =
     dbExists && expectedTables.length > 0
-      ? schemaReady(localDatabase.databaseName, expectedTables, connection)
+      ? await schemaReady(localDatabase.databaseName, expectedTables, connection)
       : false;
   const envOk =
     !!databaseRepoDir && envConfigured(databaseRepoDir, localDatabase.databaseName);

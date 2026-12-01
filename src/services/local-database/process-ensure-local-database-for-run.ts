@@ -21,9 +21,9 @@ const isLocalDatabaseReady = (context: LocalDatabaseProbeContext): boolean =>
 /**
  * Ensure local Postgres, schema, and .env are ready before spawning dev servers.
  */
-export const processEnsureLocalDatabaseForRun = (
+export const processEnsureLocalDatabaseForRun = async (
   projectId: string,
-): EnsureLocalDatabaseResult => {
+): Promise<EnsureLocalDatabaseResult> => {
   const resolved = resolveProjectForDatabase(projectId, getHubRoot());
   if (!resolved) {
     return { success: true, message: 'No local database configured' };
@@ -42,7 +42,7 @@ export const processEnsureLocalDatabaseForRun = (
   const maxIterations = 20;
 
   for (let iteration = 0; iteration < maxIterations; iteration += 1) {
-    const context = buildLocalDatabaseProbeContext(resolved);
+    const context = await buildLocalDatabaseProbeContext(resolved);
 
     if (isLocalDatabaseReady(context)) {
       addPostgresConsumer(projectId);
@@ -56,7 +56,7 @@ export const processEnsureLocalDatabaseForRun = (
       };
     }
 
-    const steps = buildLocalDatabaseSetupSteps({
+    const steps = await buildLocalDatabaseSetupSteps({
       localDatabase: context.localDatabase,
       expressEnvPath: context.expressEnvPath,
       databaseUrl: context.databaseUrl,
@@ -80,7 +80,7 @@ export const processEnsureLocalDatabaseForRun = (
       };
     }
 
-    const result = processRunLocalDatabaseStep(projectId, nextStep.id);
+    const result = await processRunLocalDatabaseStep(projectId, nextStep.id);
     if ('error' in result) {
       return result;
     }

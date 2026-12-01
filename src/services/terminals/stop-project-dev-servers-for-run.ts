@@ -3,13 +3,12 @@ import {
   type ProjectRunTarget,
 } from '../launcher/run-project-targets';
 import type { MergedProjectConfig, ProjectRegistryEntry } from '../projects/types';
+import { projectHasExpressRepo, projectHasNextjsRepo } from '../../utils/projects';
 import {
-  killPortListenersOwnedByDir,
-  projectHasExpressRepo,
-  projectHasNextjsRepo,
-  waitForPortRelease,
-} from '../../utils/projects';
-import { findOwnedNextPort } from '../../utils/projects/wait-for-project-ready';
+  findOwnedNextPortAsync,
+  killPortListenersOwnedByDirAsync,
+  waitForPortReleaseAsync,
+} from '../../utils/projects/port-probes-async';
 import { killSession, listSessionRecords } from './session-registry';
 import type { TerminalRole } from './types';
 
@@ -23,13 +22,14 @@ const killProjectSessionsForRole = (projectId: string, role: TerminalRole): void
 
 /**
  * Tear down hub PTYs and project-owned API/web listeners so Run can start fresh dev servers.
+ * Non-blocking: async snapshot + process.kill + awaited port release (ADR 037).
  */
-export const stopProjectDevServersForRun = (
+export const stopProjectDevServersForRun = async (
   projectId: string,
   entry: ProjectRegistryEntry,
   merged: MergedProjectConfig,
   targets: ProjectRunTarget[],
-): void => {
+): Promise<void> => {
   console.log('🚀 [terminals.stopProjectDevServersForRun] Stopping existing dev servers', {
     projectId,
     targets,
@@ -48,15 +48,15 @@ export const stopProjectDevServersForRun = (
     merged.expressDir &&
     merged.apiPort > 0
   ) {
-    killPortListenersOwnedByDir(merged.apiPort, merged.expressDir);
-    waitForPortRelease(merged.apiPort);
+    await killPortListenersOwnedByDirAsync(merged.apiPort, merged.expressDir);
+    await waitForPortReleaseAsync(merged.apiPort);
   }
 
   if (runTargetsInclude(targets, 'web') && projectHasNextjsRepo(entry) && merged.webDir) {
-    const webPort = findOwnedNextPort(merged.webDir);
+    const webPort = await findOwnedNextPortAsync(merged.webDir);
     if (webPort) {
-      killPortListenersOwnedByDir(webPort, merged.webDir);
-      waitForPortRelease(webPort);
+      await killPortListenersOwnedByDirAsync(webPort, merged.webDir);
+      await waitForPortReleaseAsync(webPort);
     }
   }
 

@@ -132,7 +132,7 @@ export const processImportCodeControlSystem = async (
   let localDatabase = existing?.localDatabase;
   if (storageRepo) {
     try {
-      const migrations = fetchStorageMigrations(
+      const migrations = await fetchStorageMigrations(
         storageRepo.githubOrg ?? projectOrg ?? 'Luckee-Core',
         storageRepo.repoName,
         localDatabase?.migrationsDir ?? MIGRATIONS_DIR,

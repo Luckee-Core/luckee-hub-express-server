@@ -15,7 +15,7 @@ export const cleanupLocalDatabaseHandler = async (req: Request, res: Response) =
   console.log('📥 [local-database.cleanupLocalDatabaseHandler] Request received', { projectId });
 
   try {
-    const result = processCleanupLocalDatabase(projectId);
+    const result = await processCleanupLocalDatabase(projectId);
     if ('error' in result) {
       console.log('📤 [local-database.cleanupLocalDatabaseHandler] Sending response', {
         statusCode: result.status,

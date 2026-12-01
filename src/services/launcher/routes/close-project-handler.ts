@@ -5,7 +5,7 @@ import { processCloseProject } from '../process-close-project';
 /**
  * POST /api/launcher/projects/:id/close — kill dev servers and stop Postgres when idle.
  */
-export const closeProjectHandler = (req: Request, res: Response): void => {
+export const closeProjectHandler = async (req: Request, res: Response): Promise<void> => {
   const projectId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   if (!projectId) {
     res.status(400).json({ success: false, error: 'Project id required' });
@@ -14,7 +14,7 @@ export const closeProjectHandler = (req: Request, res: Response): void => {
 
   console.log('📥 [launcher.closeProjectHandler] Request received', { projectId });
   try {
-    const result = processCloseProject(projectId);
+    const result = await processCloseProject(projectId);
     if ('error' in result) {
       console.log('📤 [launcher.closeProjectHandler] Sending response', {
         statusCode: result.status,
