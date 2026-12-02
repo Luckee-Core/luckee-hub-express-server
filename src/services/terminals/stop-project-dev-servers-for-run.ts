@@ -9,15 +9,19 @@ import {
   killPortListenersOwnedByDirAsync,
   waitForPortReleaseAsync,
 } from '../../utils/projects/port-probes-async';
-import { killSession, listSessionRecords } from './session-registry';
+import { killSession, listSessionRecords, waitForSessionStop } from './session-registry';
 import type { TerminalRole } from './types';
 
-const killProjectSessionsForRole = (projectId: string, role: TerminalRole): void => {
+/** Kills a role's sessions and waits until their whole process trees have exited. */
+const killProjectSessionsForRole = async (projectId: string, role: TerminalRole): Promise<void> => {
+  const killed: string[] = [];
   for (const record of listSessionRecords()) {
     if (record.projectId === projectId && record.role === role) {
       killSession(record.sessionId, true);
+      killed.push(record.sessionId);
     }
   }
+  await Promise.all(killed.map(waitForSessionStop));
 };
 
 /**
@@ -36,10 +40,10 @@ export const stopProjectDevServersForRun = async (
   });
 
   if (runTargetsInclude(targets, 'express')) {
-    killProjectSessionsForRole(projectId, 'express');
+    await killProjectSessionsForRole(projectId, 'express');
   }
   if (runTargetsInclude(targets, 'web')) {
-    killProjectSessionsForRole(projectId, 'web');
+    await killProjectSessionsForRole(projectId, 'web');
   }
 
   if (

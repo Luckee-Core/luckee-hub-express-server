@@ -13,7 +13,8 @@ export type CloseProjectResult = {
 };
 
 /**
- * Kill project dev server terminals and stop hub-managed Postgres when idle.
+ * Kill project dev server terminals (each whole process tree, waiting until they exit) and stop
+ * hub-managed Postgres when idle.
  */
 export const processCloseProject = async (
   projectId: string,
@@ -29,7 +30,7 @@ export const processCloseProject = async (
     return { error: 'No active terminals or database session for this project', status: 400 };
   }
 
-  killProjectSessions(projectId);
+  await killProjectSessions(projectId);
 
   let postgresStopped = false;
   let message =

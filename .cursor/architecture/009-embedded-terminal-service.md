@@ -30,6 +30,8 @@ Closing a tab (or Close project) suppresses that role until the next Run. Sync a
 
 When a PTY exits, `removeSession` drops the registry entry and does **not** suppress the role. The next sync omits that id. User-closed tabs still use `killSession(id, true)`.
 
+**Killing a session stops its whole process tree.** A PTY child is its own process group (zsh → npm → nodemon → server). `killSession` sends SIGTERM to that group, then SIGKILL after `HUB_STOP_GRACE_MS` (default 5000) if anything is still alive (`utils/terminals/terminate-process-group.ts`). Signalling only the PTY's top process left nodemon and the server running and holding the port, so Stop (Close project) did not stop storage, API, and web. Close project, close Storage Express, and Run's pre-start teardown wait (`waitForSessionStop`) until the processes have exited.
+
 ### Web port walk
 
 Run starts Next.js on the first free port from the project **catalog `webPortStart`** (fallback **3000** when unset), skipping the API port. The API stays on its catalog port when that port is free or already belongs to the project. If the catalog port is taken by another process, the API uses the next free port and the project list shows that live port.
