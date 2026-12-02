@@ -108,6 +108,8 @@ Copy `.env.example`. Required:
 | `GMAIL_MANAGER_CRON_SECRET` | Same value as dispatcher `.env` |
 | `PHILLY_AI_CONSULTING_CRON_SECRET` | If that worker is enabled |
 | `CITY_NONPROFITS_CRON_SECRET` | Monday digest tasks; same value as spawned `city-nonprofits-express-server` |
+| `OPS_TRACKER_API_URL` | Optional: `http://127.0.0.1:3115/my-ops-tracker` (express gateway) — failed runs open My Ops Tracker tickets (scheduler ADR 013) |
+| `EXPRESS_GATEWAY_GATE_SECRET` | With `OPS_TRACKER_API_URL`: the express gateway's `DISPATCHER_GATE_SECRET` |
 
 Worker cron secrets must exist in **scheduler** `.env` (`authEnvKey` on each task).
 

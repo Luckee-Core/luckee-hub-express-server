@@ -1,10 +1,11 @@
 {
   "projectId": "local-scheduler",
-  "updatedAt": "2026-11-12",
+  "updatedAt": "2026-12-02",
   "tagline": "A local cron daemon for your other Express apps — it wakes a worker up, calls its endpoint on schedule, and keeps a run history.",
   "summary": [
     "Local Scheduler runs scheduled HTTP tasks against worker Express apps on your Mac — the Gmail Manager inbox jobs, the Philly AI Consulting email queue and similar. Each task has a schedule (daily at a time, or every N minutes inside a weekday/hour window), a worker to call and an endpoint path.",
-    "On each tick it checks the worker's health; if the worker isn't running it starts it, calls the endpoint with the worker's cron secret, records the run, and stops the worker again if it was the one that started it. Tasks and runs live in local Postgres; the dashboard lets you add tasks, toggle them, run them now and browse history."
+    "On each tick it checks the worker's health; if the worker isn't running it starts it, calls the endpoint with the worker's cron secret, records the run, and stops the worker again if it was the one that started it. Tasks and runs live in local Postgres; the dashboard lets you add tasks, toggle them, run them now and browse history.",
+    "When a run fails, it reports the failure to My Ops Tracker: one ticket per task and distinct error (IDs, timestamps and numbers are ignored when comparing errors). The same error again adds a \"seen again\" comment at most once a day; a ticket deleted in ops is replaced on the next failure. Links live in `ops_tracker_ticket_links`."
   ],
   "audience": [
     "You have local Express apps with cron-style endpoints (queues, inbox processing) that must run on a schedule.",
@@ -23,7 +24,8 @@
     { "title": "Run now", "detail": "`POST /api/tasks/:id/run-now` triggers a task immediately." },
     { "title": "Run history", "detail": "`/runs` shows every run with status and timing (`scheduler_runs`)." },
     { "title": "Worker lifecycle", "detail": "Health-probe the worker; spawn it with nvm if it's down; `SIGTERM` it afterwards only if the scheduler started it. PIDs and logs go under `SCHEDULER_WORKERS_DIR`." },
-    { "title": "launchd install", "detail": "`scripts/install-launchd.sh` keeps the daemon running at login." }
+    { "title": "launchd install", "detail": "`scripts/install-launchd.sh` keeps the daemon running at login." },
+    { "title": "Ops tracker tickets for failed runs", "detail": "Background report through the express gateway (`OPS_TRACKER_API_URL=http://127.0.0.1:3115/my-ops-tracker`, `EXPRESS_GATEWAY_GATE_SECRET`); unset = off. A 10-minute sync picks up tickets resolved in ops' Needs project queue. `GET /api/ops-tracker-ticket-links` lists links (ADR 013)." }
   ],
   "components": [
     {
@@ -50,11 +52,12 @@
     "On boot and after every task change, the daemon registers a 5-field `node-cron` job per enabled task.",
     "On a tick it probes the worker's `healthPath`; if down, it spawns the worker from `scheduler.local.json` (`expressDir`, `port`, `nvmSh`).",
     "It calls the task's endpoint with the secret named by the task's `authEnvKey` (e.g. `GMAIL_MANAGER_CRON_SECRET`) and writes a `scheduler_runs` row.",
-    "If it started the worker, it stops it when the task finishes."
+    "If it started the worker, it stops it when the task finishes.",
+    "On a failed run it fingerprints the error, inserts or updates the task's `ops_tracker_ticket_links` row, and calls my-ops-tracker's `POST /api/external/tickets` (or comments on the existing ticket) through the express gateway. Reporting never changes or delays the run's result."
   ],
   "trust": [
     { "title": "Dashboard", "detail": "Only the API URL." },
-    { "title": "Daemon (your machine)", "detail": "Holds `DATABASE_URL` and each worker's cron secret. Binds to 127.0.0.1; no API auth." },
+    { "title": "Daemon (your machine)", "detail": "Holds `DATABASE_URL` and each worker's cron secret. Binds to 127.0.0.1; no API auth. Also holds the express gateway's gate secret (`EXPRESS_GATEWAY_GATE_SECRET`) for reporting failed runs to My Ops Tracker." },
     { "title": "Workers", "detail": "Accept scheduled calls only with their own `CRON_SECRET`, which must match the daemon's env value." }
   ],
   "commonTasks": [
@@ -98,13 +101,15 @@
     { "symptom": "Runs fail with 401/403 from the worker", "fix": "The cron secret in the daemon's env doesn't match the worker's `CRON_SECRET`, or the task's `authEnvKey` names the wrong variable." },
     { "symptom": "Worker never starts", "fix": "Wrong `expressDir`/`port`/`nvmSh` in `scheduler.local.json`; check logs under `SCHEDULER_WORKERS_DIR` (default `/tmp/local-scheduler/workers/`)." },
     { "symptom": "Some ticks are skipped", "fix": "A previous task was still running (`tickInProgress`). Spread schedules out or shorten the job." },
-    { "symptom": "Dashboard can't load tasks", "fix": "`NEXT_PUBLIC_API_URL` must match the daemon's `PORT` (4120 standalone)." }
+    { "symptom": "Dashboard can't load tasks", "fix": "`NEXT_PUBLIC_API_URL` must match the daemon's `PORT` (4120 standalone)." },
+    { "symptom": "Failed runs don't show up as ops tickets", "fix": "Check `OPS_TRACKER_API_URL` / `EXPRESS_GATEWAY_GATE_SECRET` in the daemon `.env` (restart after changing), then `GET /api/ops-tracker-ticket-links` for `last_error`. A link in `needs_review` is waiting for a project in ops' Brain Dump." }
   ],
   "glossary": [
     { "term": "Worker", "definition": "An Express app the scheduler calls (e.g. my-gmail-manager-express-server)." },
     { "term": "Interval schedule", "definition": "Every N minutes within an hour window on chosen weekdays." },
     { "term": "authEnvKey", "definition": "Name of the env var holding the secret sent to that task's worker." },
-    { "term": "scheduler.local.json", "definition": "Gitignored file with machine-specific worker paths and ports." }
+    { "term": "scheduler.local.json", "definition": "Gitignored file with machine-specific worker paths and ports." },
+    { "term": "Ticket link", "definition": "An `ops_tracker_ticket_links` row: one task + error fingerprint and its My Ops Tracker ticket." }
   ],
   "hubNotes": [
     "The READMEs use ports 4120 (API) / 4121 (web), but the registry gives 3022 / 3023. Keep `NEXT_PUBLIC_API_URL` in sync with whichever the API really uses.",

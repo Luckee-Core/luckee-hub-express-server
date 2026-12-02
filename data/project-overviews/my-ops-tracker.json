@@ -1,10 +1,10 @@
 {
   "projectId": "my-ops-tracker",
-  "updatedAt": "2026-11-12",
+  "updatedAt": "2026-12-02",
   "tagline": "The studio's operating system: customers, projects, tickets and time — with tickets that a Cursor agent can turn into GitHub pull requests.",
   "summary": [
     "My Ops Tracker is the CRM and delivery tracker the other studio apps lean on. It holds **customers** and their contacts, customer **projects** (with linked repos, Google Docs/Sheets and payments), **internal projects** imported from Code Commit Summaries, **tickets** and **time entries**, and a dashboard that surfaces delivery risk. Estimate & Proposals, Finances Manager and Code Control all read customers from here through the studio gateway.",
-    "Tickets can be created by hand, imported from the first tab of a linked Google Sheet, or pulled out of free-form notes on the **Brain Dump** page (Claude extracts and reconciles tickets; you approve before anything is created). Assign a ticket to one of the project's repos and a Cursor Cloud Agent can implement it and open a PR; the ticket moves to **in review** with the PR link. Data lives in Postgres behind a storage server, normally reached through the main on-device gateway."
+    "Tickets can be created by hand, imported from the first tab of a linked Google Sheet, or pulled out of free-form notes on the **Brain Dump** page (Claude extracts and reconciles tickets; you approve before anything is created). Other apps can open tickets too: `POST /api/external/tickets` takes free text, Brain Dump's routing picks the project, and a confident match becomes a ticket straight away (otherwise it waits under **Needs project**). Tickets have **comments**, from you or from those apps. Assign a ticket to one of the project's repos and a Cursor Cloud Agent can implement it and open a PR; the ticket moves to **in review** with the PR link. Data lives in Postgres behind a storage server, normally reached through the main on-device gateway."
   ],
   "audience": [
     "You run a small studio or agency with customer projects and an internal product portfolio.",
@@ -22,6 +22,8 @@
     { "title": "Projects", "detail": "`/projects` and `/project-detail-page`: tabs for tickets, repos (`project_repos`), Google Docs/Sheets, payments and retainers." },
     { "title": "Internal projects", "detail": "`/internal-projects` and `/internal-project-detail-page`, imported from Code Commit Summaries' public API and optionally tied to a tracking project." },
     { "title": "Tickets", "detail": "`/tickets` and `/project-ticket-detail-page` with filters, entity navigation and statuses including `in_review`." },
+    { "title": "External tickets API", "detail": "`POST /api/external/tickets` `{ source, externalKey, text }` (idempotent on source + key), `GET /api/external/tickets/:requestId?source=`, `POST /api/external/tickets/:ticketId/comments`. Other apps call it through the express gateway (`:3115/my-ops-tracker/...`); the ops dispatcher injects `OPS_TRACKER_SERVICE_SECRET`. Never merges into existing tickets (Express ADR 046)." },
+    { "title": "Ticket comments", "detail": "Comments tab on the ticket detail page (`ticket_comments`); comments from other apps are labelled with their source." },
     { "title": "Cursor agent PRs", "detail": "Run a Cursor Cloud Agent on a ticket's repo; it opens a GitHub PR, the URL is saved on the ticket and run logs load on demand (`/api/ticket-agent-runs`)." },
     { "title": "Brain Dump", "detail": "`/brain-dump-page`: paste notes, Claude extracts and reconciles tickets (audited), you approve which to create." },
     { "title": "Google Sheet import", "detail": "Download a linked sheet (`/api/google-sheet-snapshots`) and import its first tab as tickets with stable ids." },
