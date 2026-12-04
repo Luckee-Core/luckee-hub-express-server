@@ -1755,5 +1755,102 @@
         "stopCommand": "brew services stop postgresql@16"
       }
     }
+  },
+  {
+    "id": "twitter-x-manager",
+    "name": "Twitter/X Manager",
+    "description": "Twitter/X Manager (from Code Control)",
+    "repos": [
+      {
+        "repoType": "storage-express",
+        "repoName": "twitterx-manager-storage-express-server",
+        "role": "storage",
+        "defaultApiPort": 3117,
+        "healthPath": "/api/storage/health"
+      },
+      {
+        "repoType": "express",
+        "repoName": "twitterx-manager-express-server",
+        "role": "express",
+        "defaultApiPort": 3118,
+        "healthPath": "/api/health"
+      },
+      {
+        "repoType": "nextjs",
+        "repoName": "twitterx-manager-web",
+        "role": "web",
+        "defaultWebPortStart": 3119
+      },
+      {
+        "repoType": "express",
+        "repoName": "twitterx-manager-express-dispatcher-server",
+        "role": "dispatcher",
+        "defaultApiPort": 3120,
+        "healthPath": "/api/health"
+      },
+      {
+        "repoType": "nextjs",
+        "repoName": "twitterx-manager-dispatcher-web",
+        "role": "dispatcher-web",
+        "defaultWebPortStart": 3121
+      }
+    ],
+    "localDatabase": {
+      "kind": "postgres",
+      "databaseName": "twitter_x_manager",
+      "migrationsDir": "migrations",
+      "envRepo": "storage-express",
+      "postgres": {
+        "host": "127.0.0.1",
+        "port": 5432,
+        "formula": "postgresql@16",
+        "installCommand": "brew install postgresql@16",
+        "startCommand": "brew services start postgresql@16",
+        "stopCommand": "brew services stop postgresql@16"
+      },
+      "migrationFiles": [
+        "001_extensions.sql",
+        "002_dispatcher_exposed_endpoints.sql",
+        "003_create_x_posted_tweet.sql",
+        "004_create_post_queue.sql",
+        "005_create_rewrite_text_ai_ledger.sql"
+      ],
+      "expectedTables": [
+        "dispatcher_exposed_endpoints",
+        "x_posted_tweet",
+        "post_queue",
+        "rewrite_text_ai_requests",
+        "rewrite_text_ai_responses",
+        "rewrite_text_ai_exchanges"
+      ]
+    },
+    "dataPlane": {
+      "modeKey": "CANONICAL_DATA_ACCESS_MODE",
+      "options": [
+        {
+          "id": "direct",
+          "label": "Direct storage",
+          "value": "direct",
+          "keys": [
+            "STORAGE_URL",
+            "STORAGE_SECRET"
+          ]
+        },
+        {
+          "id": "gateway",
+          "label": "Studio gateway",
+          "value": "gateway",
+          "keys": [
+            "MAIN_GATEWAY_URL",
+            "MAIN_GATEWAY_PROJECT_ID",
+            "DISPATCHER_GATE_SECRET"
+          ]
+        }
+      ]
+    },
+    "codeControl": {
+      "softwareSystemId": "f9666df8-1959-4858-a4cb-d5698ae79e53",
+      "importedAt": "2026-12-04T19:02:23.087Z"
+    }
   }
 ]
