@@ -5,7 +5,7 @@ import { processSetupProject } from '../process-setup-project';
 /**
  * POST /api/launcher/projects/:id/setup — clone repos and npm install (async job).
  */
-export const setupProjectHandler = (req: Request, res: Response): void => {
+export const setupProjectHandler = async (req: Request, res: Response): Promise<void> => {
   const projectId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   if (!projectId) {
     res.status(400).json({ success: false, error: 'Project id required' });
@@ -14,7 +14,7 @@ export const setupProjectHandler = (req: Request, res: Response): void => {
 
   console.log('📥 [launcher.setupProjectHandler] Request received', { projectId });
   try {
-    const result = processSetupProject(projectId);
+    const result = await processSetupProject(projectId);
     if ('error' in result) {
       console.log('📤 [launcher.setupProjectHandler] Sending response', { statusCode: 400 });
       res.status(400).json({ success: false, error: result.error });

@@ -34,6 +34,7 @@ import {
   writeProjectWorkspaceFile,
 } from '../../utils/projects';
 import { getHubRoot } from '../../utils/projects/get-hub-root';
+import { processImportCodeControlSystem } from '../code-control-catalog/process-import-code-control-system';
 
 export type SetupProjectResult = {
   jobId: string;
@@ -123,8 +124,6 @@ const buildExtraRepoDirs = (
 type ResolvedSetupPaths = SetupProjectPaths & {
   luckeeRoot: string;
   projectRoot: string;
-  /** Keep the saved workspace path when the checkout already lives outside luckee/. */
-  preserveWorkspaceFile: boolean;
 };
 
 const existingDirectory = (dir: string | undefined): string | undefined =>
@@ -201,7 +200,6 @@ const resolveSetupPaths = (
       expressDir: inRoot(cloned.expressDir),
       storageExpressDir: inRoot(cloned.storageExpressDir),
       workspaceFile: existingWorkspace ?? resolveProjectWorkspaceFilePath(projectRoot, projectId),
-      preserveWorkspaceFile: !!existingWorkspace,
     };
   }
 
@@ -221,7 +219,6 @@ const resolveSetupPaths = (
     expressDir,
     storageExpressDir,
     workspaceFile: existingWorkspace ?? resolveProjectWorkspaceFilePath(projectRoot, projectId),
-    preserveWorkspaceFile: !!existingWorkspace,
   };
 };
 
@@ -312,22 +309,32 @@ const runSetupJob = async (
 
     const workspaceFile = paths.workspaceFile ?? resolveProjectWorkspaceFilePath(paths.projectRoot, projectId);
     const workspaceStepId = getSetupWorkspaceStepId();
-    debugLog.write(`🚀 [launcher.processSetupProject] Writing Cursor workspace ${workspaceFile}`);
-    publishStep(workspaceStepId, { status: 'running' }, 'Creating Cursor workspace...');
+    debugLog.write(`🚀 [launcher.processSetupProject] Checking Cursor workspace ${workspaceFile}`);
+    publishStep(workspaceStepId, { status: 'running' }, 'Checking Cursor workspace...');
 
-    const workspaceResult = paths.preserveWorkspaceFile
-      ? 'skipped'
-      : writeProjectWorkspaceFile(paths.projectRoot, projectId, registry);
+    const workspaceResult = writeProjectWorkspaceFile(
+      workspaceFile,
+      registry.repos.map((repo) => resolveRepoDir(paths, registry, repo)),
+    );
+    const workspaceMessage = {
+      written: 'Created',
+      updated: `Added ${workspaceResult.added.join(', ')}`,
+      unchanged: 'All repos already listed',
+      unreadable: 'Could not parse workspace file; left it unchanged',
+    }[workspaceResult.status];
     debugLog.write(
-      `✅ [launcher.processSetupProject] ${workspaceResult === 'written' ? 'Created' : 'Skipped'} Cursor workspace ${workspaceFile}`,
+      `${workspaceResult.status === 'unreadable' ? '⚠️' : '✅'} [launcher.processSetupProject] Cursor workspace ${workspaceFile}: ${workspaceMessage}`,
     );
     publishStep(
       workspaceStepId,
       {
-        status: workspaceResult === 'written' ? 'done' : 'skipped',
-        message: workspaceResult === 'written' ? 'Created' : 'Already exists',
+        status:
+          workspaceResult.status === 'written' || workspaceResult.status === 'updated'
+            ? 'done'
+            : 'skipped',
+        message: workspaceMessage,
       },
-      workspaceResult === 'written' ? 'Created Cursor workspace' : 'Skipped Cursor workspace',
+      `Cursor workspace: ${workspaceMessage}`,
     );
 
     const nextjsRepo = getNextjsRegistryRepo(registry);
@@ -442,10 +449,44 @@ const runSetupJob = async (
 };
 
 /**
+ * Re-import a Code Control linked project so repos added in Code Control after the
+ * first import (such as dispatcher repos) are cloned and put in the workspace.
+ * Best-effort: setup carries on with the registry as it is when Code Control is unreachable.
+ */
+const refreshFromCodeControl = async (entry: ProjectRegistryEntry | undefined): Promise<void> => {
+  const softwareSystemId = entry?.codeControl?.softwareSystemId;
+  if (!softwareSystemId) {
+    return;
+  }
+  try {
+    const result = await processImportCodeControlSystem(softwareSystemId);
+    if ('error' in result) {
+      console.warn('⚠️ [launcher.processSetupProject] Code Control refresh failed', {
+        projectId: entry.id,
+        error: result.error,
+      });
+      return;
+    }
+    console.log('✅ [launcher.processSetupProject] Refreshed repos from Code Control', {
+      projectId: entry.id,
+      repoNames: result.repoNames,
+    });
+  } catch (error: unknown) {
+    console.warn('⚠️ [launcher.processSetupProject] Code Control refresh failed', {
+      projectId: entry.id,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+};
+
+/**
  * Start async setup: clone project repos and npm install into luckee/.
  */
-export const processSetupProject = (projectId: string): SetupProjectResult | { error: string } => {
+export const processSetupProject = async (
+  projectId: string,
+): Promise<SetupProjectResult | { error: string }> => {
   const hubRoot = getHubRoot();
+  await refreshFromCodeControl(readRegistry(hubRoot).find((project) => project.id === projectId));
   const registry = readRegistry(hubRoot);
   const localConfig = readLocalConfig(hubRoot);
   const entry = registry.find((project) => project.id === projectId);
