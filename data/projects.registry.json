@@ -1852,5 +1852,37 @@
       "softwareSystemId": "f9666df8-1959-4858-a4cb-d5698ae79e53",
       "importedAt": "2026-12-04T19:02:23.087Z"
     }
+  },
+  {
+    "id": "matts-ai",
+    "name": "Matt's AI",
+    "description": "Matt's AI (from Code Control)",
+    "githubOrg": "trouthouse-tech",
+    "repos": [
+      {
+        "repoType": "express",
+        "repoName": "matts-ai-express-server",
+        "role": "express",
+        "defaultApiPort": 3122,
+        "healthPath": "/api/health"
+      },
+      {
+        "repoType": "nextjs",
+        "repoName": "matts-ai-web",
+        "role": "web",
+        "defaultWebPortStart": 3123
+      },
+      {
+        "repoType": "nextjs",
+        "repoName": "matts-ai-console",
+        "role": "console",
+        "defaultWebPortStart": 3124,
+        "githubOrg": "Luckee-Core"
+      }
+    ],
+    "codeControl": {
+      "softwareSystemId": "c8ff7b99-ba71-4509-bf67-e82e762495c0",
+      "importedAt": "2026-12-04T19:24:52.307Z"
+    }
   }
 ]

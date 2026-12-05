@@ -1,4 +1,5 @@
-export type TerminalRole = 'express' | 'web' | 'storage-express' | 'scheduler-worker';
+/** `repo` is a console, dispatcher, dispatcher-web or mobile repo started on its own (see `repoName`). */
+export type TerminalRole = 'express' | 'web' | 'storage-express' | 'scheduler-worker' | 'repo';
 
 export type TerminalSessionKind = 'dev' | 'status';
 
@@ -7,6 +8,8 @@ export type TerminalSessionInfo = {
   projectId: string;
   role: TerminalRole;
   label: string;
+  /** Set for `repo` sessions: the registry repo this terminal runs. */
+  repoName?: string;
 };
 
 export type TerminalSessionRecord = TerminalSessionInfo & {

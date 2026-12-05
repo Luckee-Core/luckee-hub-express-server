@@ -98,11 +98,12 @@ export const listSessionRecords = (): TerminalSessionRecord[] => {
  * List all active terminal sessions.
  */
 export const listSessions = (): TerminalSessionInfo[] => {
-  return Array.from(sessions.values()).map(({ sessionId, projectId, role, label }) => ({
+  return Array.from(sessions.values()).map(({ sessionId, projectId, role, label, repoName }) => ({
     sessionId,
     projectId,
     role,
     label,
+    ...(repoName ? { repoName } : {}),
   }));
 };
 

@@ -37,7 +37,7 @@ const API_HEALTH_READY_PATTERN =
  * Build shell command to start the API dev server in a PTY.
  * Node runs npm. Python activates .venv and runs main.py.
  */
-const resolveExpressRunPort = (merged: MergedProjectConfig): number => {
+export const resolveExpressRunPort = (merged: MergedProjectConfig): number => {
   const fromEnv = merged.expressDir ? readEnvKey(merged.expressDir, 'PORT') : null;
   if (fromEnv) {
     const port = Number(fromEnv);
@@ -200,6 +200,30 @@ export const buildWebOnlyPtyCommand = (merged: MergedProjectConfig): string => {
   );
 };
 
+/**
+ * Build shell command to start a repo the hub runs on its own (console, dispatcher,
+ * dispatcher-web, mobile) on its registry port. Next.js repos are pinned to that port.
+ * `apiUrl` is exported as EXPRESS_API_URL (consoles call the project's API server-side).
+ */
+export const buildRepoPtyCommand = (
+  merged: MergedProjectConfig,
+  dir: string,
+  repoName: string,
+  port: number,
+  isNextjs: boolean,
+  apiUrl?: string,
+): string => {
+  const nvm = buildNvmPrefix(merged.nvmSh);
+  const apiExport = apiUrl ? `export EXPRESS_API_URL='${shellEscape(apiUrl)}' && ` : '';
+  const run = isNextjs
+    ? `export WEB_DEV_PORT_START=${port} && export WEB_DEV_PORT_END=${port} && npm run dev -- --port ${port}`
+    : 'npm run dev';
+  return (
+    `cd '${shellEscape(dir)}' && ${nvm} && export PORT=${port} && ${apiExport}` +
+    `echo '>>> ${merged.id} ${shellEscape(repoName)} (:${port})' && ${run}`
+  );
+};
+
 type SpawnProjectPtyInput = {
   projectId: string;
   role: TerminalRole;
@@ -208,6 +232,7 @@ type SpawnProjectPtyInput = {
   cwd: string;
   port: number;
   kind?: TerminalSessionKind;
+  repoName?: string;
 };
 
 /**
@@ -216,7 +241,7 @@ type SpawnProjectPtyInput = {
 export const spawnProjectPty = (input: SpawnProjectPtyInput): TerminalSessionInfo => {
   ensureSpawnHelperExecutable();
 
-  const sessionId = `${input.projectId}-${input.role}-${Date.now()}`;
+  const sessionId = `${input.projectId}-${input.repoName ?? input.role}-${Date.now()}`;
   let ptyProcess: pty.IPty;
   try {
     ptyProcess = pty.spawn('/bin/zsh', ['-lc', input.command], {
@@ -269,6 +294,7 @@ export const spawnProjectPty = (input: SpawnProjectPtyInput): TerminalSessionInf
     },
     kind: input.kind ?? 'dev',
     port: input.port,
+    ...(input.repoName ? { repoName: input.repoName } : {}),
   };
 
   registerSession(record);
@@ -282,5 +308,6 @@ export const spawnProjectPty = (input: SpawnProjectPtyInput): TerminalSessionInf
     projectId: input.projectId,
     role: input.role,
     label: input.label,
+    ...(input.repoName ? { repoName: input.repoName } : {}),
   };
 };
