@@ -6,6 +6,11 @@ export type CodeControlSoftwareSystem = {
   description: string | null;
   is_active: boolean;
   setup_preset_key?: string | null;
+  /** Loopback ports Code Control assigned for the project dispatcher (null until its first Dispatcher delivery). */
+  dispatcher_port?: number | null;
+  dispatcher_storage_port?: number | null;
+  dispatcher_api_port?: number | null;
+  dispatcher_web_port?: number | null;
 };
 
 /** Code Control `software_system_repos` row (fields the hub reads). */
