@@ -1884,5 +1884,128 @@
       "softwareSystemId": "c8ff7b99-ba71-4509-bf67-e82e762495c0",
       "importedAt": "2026-12-04T19:24:52.307Z"
     }
+  },
+  {
+    "id": "feature-list-manager",
+    "name": "Feature List Manager",
+    "description": "Feature List Manager (from Code Control)",
+    "githubOrg": "trouthouse-tech",
+    "repos": [
+      {
+        "repoType": "storage-express",
+        "repoName": "feature-list-manager-storage-express-server",
+        "role": "storage",
+        "defaultApiPort": 3125,
+        "healthPath": "/api/storage/health"
+      },
+      {
+        "repoType": "express",
+        "repoName": "feature-list-manager-express-server",
+        "role": "express",
+        "defaultApiPort": 3126,
+        "healthPath": "/api/health"
+      },
+      {
+        "repoType": "nextjs",
+        "repoName": "feature-list-manager-web",
+        "role": "web",
+        "defaultWebPortStart": 3127
+      },
+      {
+        "repoType": "express",
+        "repoName": "feature-list-manager-express-dispatcher-server",
+        "role": "dispatcher",
+        "defaultApiPort": 3128,
+        "healthPath": "/api/health"
+      },
+      {
+        "repoType": "nextjs",
+        "repoName": "feature-list-manager-dispatcher-web",
+        "role": "dispatcher-web",
+        "defaultWebPortStart": 3129
+      }
+    ],
+    "localDatabase": {
+      "kind": "postgres",
+      "databaseName": "feature_list_manager",
+      "migrationsDir": "migrations",
+      "envRepo": "storage-express",
+      "postgres": {
+        "host": "127.0.0.1",
+        "port": 5432,
+        "formula": "postgresql@16",
+        "installCommand": "brew install postgresql@16",
+        "startCommand": "brew services start postgresql@16",
+        "stopCommand": "brew services stop postgresql@16"
+      },
+      "migrationFiles": [
+        "001_extensions.sql",
+        "002_dispatcher_exposed_endpoints.sql",
+        "003_create_feature_lists.sql",
+        "004_create_features.sql",
+        "005_create_feature_steps.sql",
+        "006_create_feature_repos.sql",
+        "007_create_feature_list_updates.sql",
+        "008_create_feature_list_update_changes.sql",
+        "009_create_feature_revisions.sql",
+        "010_create_feature_revision_steps.sql",
+        "011_create_feature_list_update_commits.sql",
+        "012_create_feature_list_update_commit_files.sql",
+        "013_create_feature_list_update_change_steps.sql",
+        "014_create_feature_list_update_change_repos.sql",
+        "015_create_feature_list_update_change_commits.sql",
+        "016_create_feature_list_analysis_requests.sql",
+        "017_create_feature_list_analysis_responses.sql",
+        "018_create_feature_list_analysis_exchanges.sql",
+        "019_dispatcher_exposed_endpoints_feature_list_manager.sql"
+      ],
+      "expectedTables": [
+        "dispatcher_exposed_endpoints",
+        "feature_lists",
+        "features",
+        "feature_steps",
+        "feature_repos",
+        "feature_list_updates",
+        "feature_list_update_changes",
+        "feature_revisions",
+        "feature_revision_steps",
+        "feature_list_update_commits",
+        "feature_list_update_commit_files",
+        "feature_list_update_change_steps",
+        "feature_list_update_change_repos",
+        "feature_list_update_change_commits",
+        "feature_list_analysis_requests",
+        "feature_list_analysis_responses",
+        "feature_list_analysis_exchanges"
+      ]
+    },
+    "dataPlane": {
+      "modeKey": "CANONICAL_DATA_ACCESS_MODE",
+      "options": [
+        {
+          "id": "direct",
+          "label": "Direct storage",
+          "value": "direct",
+          "keys": [
+            "STORAGE_URL",
+            "STORAGE_SECRET"
+          ]
+        },
+        {
+          "id": "gateway",
+          "label": "Studio gateway",
+          "value": "gateway",
+          "keys": [
+            "MAIN_GATEWAY_URL",
+            "MAIN_GATEWAY_PROJECT_ID",
+            "DISPATCHER_GATE_SECRET"
+          ]
+        }
+      ]
+    },
+    "codeControl": {
+      "softwareSystemId": "337c816d-f1a8-461f-9f7c-4990787a6d79",
+      "importedAt": "2026-12-06T14:57:16.590Z"
+    }
   }
 ]
