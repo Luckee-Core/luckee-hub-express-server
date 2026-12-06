@@ -52,6 +52,16 @@ const STANDARD_DATA_PLANE = {
   ],
 };
 
+/** The port Code Control assigned per hub role (dispatcher delivery), when there is one. */
+const codeControlPorts = (system: CodeControlSoftwareSystem): Partial<Record<HubProjectRepoRole, number>> => {
+  const ports: Partial<Record<HubProjectRepoRole, number>> = {};
+  if (system.dispatcher_storage_port) ports.storage = system.dispatcher_storage_port;
+  if (system.dispatcher_api_port) ports.express = system.dispatcher_api_port;
+  if (system.dispatcher_port) ports.dispatcher = system.dispatcher_port;
+  if (system.dispatcher_web_port) ports['dispatcher-web'] = system.dispatcher_web_port;
+  return ports;
+};
+
 const parseGithubOrg = (repoUrl: string): string | undefined =>
   repoUrl.match(/github\.com[/:]([^/]+)\//)?.[1];
 
@@ -62,7 +72,8 @@ const highestRegistryPort = (registry: ProjectRegistryEntry[]): number =>
 
 /**
  * Adds a Code Control software system to the hub catalog, or refreshes it when it is already there.
- * Ports already assigned to a repo are kept; new repos take the next free ports after the catalog's highest.
+ * Ports Code Control assigned (dispatcher delivery) are used for storage, API, dispatcher and dispatcher web;
+ * otherwise ports already assigned to a repo are kept, and new repos take the next free ports after the catalog's highest.
  */
 export const processImportCodeControlSystem = async (
   softwareSystemId: string,
@@ -100,16 +111,24 @@ export const processImportCodeControlSystem = async (
   }
   const projectOrg = [...orgCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
 
+  // Code Control's dispatcher ports win: the project dispatcher spawns storage and the API on them.
+  const assigned = codeControlPorts(system);
+  const reserved = new Set(Object.values(assigned).filter((port): port is number => typeof port === 'number'));
   let nextPort = highestRegistryPort(registry) + 1;
+  const takeNextPort = (): number => {
+    while (reserved.has(nextPort)) nextPort++;
+    return nextPort++;
+  };
   const nextRepos: ProjectRegistryRepoEntry[] = [];
   for (const layout of ROLE_LAYOUT) {
     for (const repo of repos.filter((candidate) => candidate.role === layout.role)) {
       const previous = existing?.repos.find((candidate) => candidate.repoName === repo.name);
       const org = parseGithubOrg(repo.repo_url);
       const isWeb = layout.repoType === 'nextjs';
-      const port = isWeb
-        ? previous?.defaultWebPortStart ?? nextPort++
-        : previous?.defaultApiPort ?? nextPort++;
+      const port =
+        assigned[layout.role] ??
+        (isWeb ? previous?.defaultWebPortStart : previous?.defaultApiPort) ??
+        takeNextPort();
       nextRepos.push({
         repoType: layout.repoType,
         repoName: repo.name,
