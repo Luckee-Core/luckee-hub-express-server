@@ -13,6 +13,7 @@ dist/
 .env.local
 .env.production
 hub.local.json
+data/project-catalog.cache.json
 
 # Logs
 logs/

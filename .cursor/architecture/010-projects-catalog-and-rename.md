@@ -10,8 +10,8 @@ The local dev hub catalog was named "studios" (`/api/studios`, `studios.registry
 
 ## Decision
 
-- Committed catalog: `data/projects.registry.json`
-- Machine paths: `hub.local.json` → `projects` (not `studios`)
+- Catalog: active software systems and repos from **Code Control** (merged at request time with `hub.local.json`); see [038](./038-code-control-catalog-and-play-ports.md)
+- Machine paths and leases: `hub.local.json` → `projects` (not `studios`)
 - HTTP: `GET /api/projects`, launcher under `/api/launcher/projects/:id/*`
 - Types: `ProjectRegistryEntry`, `HubProject`, `MergedProjectConfig`
 - Utils: `src/utils/projects/`

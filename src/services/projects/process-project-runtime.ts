@@ -1,6 +1,11 @@
 import path from 'path';
 
-import { readLocalConfig, readRegistry } from '../../utils/projects';
+import {
+  loadProjectCatalog,
+  findProjectById,
+  resolveProjectLocalEntry,
+  readLocalConfig,
+} from '../../utils/projects';
 import { buildProjectCardLive } from './process-list-projects';
 import type { HubProject } from './types';
 
@@ -10,15 +15,16 @@ import type { HubProject } from './types';
  */
 export const processProjectRuntime = async (projectId: string): Promise<HubProject | null> => {
   const hubRoot = path.resolve(__dirname, '../../..');
-  const entry = readRegistry(hubRoot).find((s) => s.id === projectId);
+  const { entries } = await loadProjectCatalog(hubRoot);
+  const entry = findProjectById(entries, projectId);
   if (!entry) {
-    console.warn('⚠️ [projects.processProjectRuntime] Project not in registry', { projectId });
+    console.warn('⚠️ [projects.processProjectRuntime] Project not in Code Control', { projectId });
     return null;
   }
 
   const startedAt = Date.now();
   const localConfig = readLocalConfig(hubRoot);
-  const card = await buildProjectCardLive(entry, localConfig.projects?.[projectId]);
+  const card = await buildProjectCardLive(entry, resolveProjectLocalEntry(localConfig, entry));
   console.log('🔍 [projects.processProjectRuntime] Probed project', {
     projectId,
     hookStatus: card.hookStatus,

@@ -18,13 +18,13 @@ type SaveResult =
  * SUPABASE_SERVICE_KEY when that is what `supabase.envKeys` lists). DATABASE_URL is not touched —
  * it belongs to local Postgres / storage.
  */
-export const processSaveSupabaseConfig = (
+export const processSaveSupabaseConfig = async (
   projectId: string,
   input: SupabaseConfigSaveInput,
-): SaveResult => {
+): Promise<SaveResult> => {
   console.log('🚀 [supabase-config.processSaveSupabaseConfig] Saving config', { projectId });
 
-  const resolved = resolveProjectForSupabase(projectId, getHubRoot());
+  const resolved = await resolveProjectForSupabase(projectId, getHubRoot());
   if (!resolved) {
     return { error: 'Supabase is not configured for this project', status: 400 };
   }

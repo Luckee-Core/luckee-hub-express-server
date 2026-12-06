@@ -10,7 +10,7 @@ export const getDataPlaneHandler = async (req: Request, res: Response) => {
   console.log('📥 [project-env.getDataPlaneHandler]', { projectId });
 
   try {
-    const data = processGetDataPlane(projectId);
+    const data = await processGetDataPlane(projectId);
     return res.status(200).json({ success: true, data });
   } catch (error) {
     console.error('❌ [project-env.getDataPlaneHandler]', error);

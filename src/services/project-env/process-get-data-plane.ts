@@ -5,8 +5,8 @@ import type { DataPlaneProbe } from './types';
 /**
  * Read current data-plane mode from the API express `.env`.
  */
-export const processGetDataPlane = (projectId: string): DataPlaneProbe => {
-  const ctx = resolveProjectContext(projectId, getHubRoot());
+export const processGetDataPlane = async (projectId: string): Promise<DataPlaneProbe> => {
+  const ctx = await resolveProjectContext(projectId, getHubRoot());
   if (!ctx?.entry.dataPlane) {
     return { supported: false, message: 'No data plane configured for this project' };
   }

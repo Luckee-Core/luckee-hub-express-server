@@ -12,30 +12,16 @@ Postgres via Homebrew is **machine-wide** (one service on `127.0.0.1:5432`). Sto
 
 ## Decision
 
-### Registry
+### Catalog `localDatabase`
 
-Optional `localDatabase` on a `ProjectRegistryEntry`:
+When a checked-out project has a **storage** repo, the hub derives `localDatabase` on the in-memory catalog entry ([038](./038-code-control-catalog-and-play-ports.md)):
 
-```json
-{
-  "kind": "postgres",
-  "databaseName": "my_health",
-  "migrationsDir": "migrations",
-  "migrationFiles": ["001_....sql", "002_....sql"],
-  "expectedTables": ["hospitals", "..."],
-  "postgres": {
-    "host": "127.0.0.1",
-    "port": 5432,
-    "formula": "postgresql@16",
-    "installCommand": "brew install postgresql@16",
-    "startCommand": "brew services start postgresql@16",
-    "stopCommand": "brew services stop postgresql@16"
-  }
-}
-```
+- `databaseName` from the kebab-case system name (`twitter-x-manager` → `twitter_x_manager`)
+- `migrationsDir`: `migrations`
+- `migrationFiles` and `expectedTables`: read from the **cloned** `migrations/` directory at probe/setup time (not stored in git)
+- `postgres` defaults: `127.0.0.1:5432`, formula `postgresql@16`, Homebrew install/start/stop commands (machine-wide constants)
 
 - `postgres.installCommand`, `postgres.startCommand`, and `postgres.stopCommand` are optional shell commands the hub can run from the detail page.
-- `host` / `port` default to `127.0.0.1:5432` when omitted.
 
 ### Routes
 

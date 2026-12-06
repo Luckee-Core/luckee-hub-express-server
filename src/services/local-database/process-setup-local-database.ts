@@ -19,7 +19,7 @@ export const processSetupLocalDatabase = async (
     return results;
   }
 
-  const resolved = resolveProjectForDatabase(projectId, getHubRoot());
+  const resolved = await resolveProjectForDatabase(projectId, getHubRoot());
   if (!resolved) {
     return { error: 'Project not configured for local database', status: 400 };
   }

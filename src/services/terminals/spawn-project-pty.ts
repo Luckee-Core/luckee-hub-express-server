@@ -30,6 +30,13 @@ const buildPtyEnv = (input: PtyEnvInput): Record<string, string> => {
 
 const buildNvmPrefix = buildNvmShellPrefix;
 
+/** Dev-server output copied here so a hub restart can tail it. */
+export const projectDevLogPath = (projectId: string, role: string): string =>
+  `/tmp/luckee-hub/logs/${projectId}-${role}.log`;
+
+const teeDevOutput = (logPath: string, command: string): string =>
+  `mkdir -p /tmp/luckee-hub/logs && ${command} 2>&1 | tee -a '${shellEscape(logPath)}'`;
+
 const API_HEALTH_READY_PATTERN =
   '"status"[[:space:]]*:[[:space:]]*"ok"|"success"[[:space:]]*:[[:space:]]*true';
 
@@ -55,7 +62,8 @@ export const buildExpressPtyCommand = (merged: MergedProjectConfig): string => {
   if (runtime === 'python') {
     return (
       `cd '${dir}' && source .venv/bin/activate && export PORT=${runPort} && ` +
-      `echo '>>> ${merged.id} Python (:${runPort})' && python main.py`
+      `echo '>>> ${merged.id} Python (:${runPort})' && ` +
+      teeDevOutput(projectDevLogPath(merged.id, 'express'), 'python main.py')
     );
   }
 
@@ -67,7 +75,8 @@ export const buildExpressPtyCommand = (merged: MergedProjectConfig): string => {
       : '';
   return (
     `cd '${dir}' && ${nvm} && export PORT=${runPort} && ${webOriginExport}` +
-    `echo '>>> ${merged.id} Express (:${runPort})' && npm run dev`
+    `echo '>>> ${merged.id} Express (:${runPort})' && ` +
+    teeDevOutput(projectDevLogPath(merged.id, 'express'), 'npm run dev')
   );
 };
 
@@ -76,18 +85,20 @@ export const buildExpressPtyCommand = (merged: MergedProjectConfig): string => {
  */
 /**
  * Shell that picks the first free TCP port from the catalog webPortStart (or 3000), skipping the API port.
- * Next is then started on that port so a busy slot walks forward through 3100.
+ * Next is then started on that port. A start inside 3000–3100 walks through 3100. A higher catalog port stays on that port.
  */
 const buildNextDevPortWalk = (apiPort: number, webPortStart: number): string => {
   const walkStart = webPortStart > 0 ? webPortStart : 3000;
+  // Catalog ports above 3100 (3119, 3121, …) stay on that port. The 3000 start still stops at 3100.
+  const walkEnd = Math.max(3100, walkStart);
   const skipApi = apiPort > 0 ? `[ "$port" -ne ${apiPort} ] && ` : '';
   return (
     `unset PORT && port=${walkStart} && ` +
-    `while [ "$port" -le 3100 ]; do ` +
+    `while [ "$port" -le ${walkEnd} ]; do ` +
     `if ${skipApi}! lsof -nP -iTCP:"$port" -sTCP:LISTEN -t >/dev/null 2>&1; then break; fi; ` +
     `port=$((port + 1)); ` +
     `done && ` +
-    `if [ "$port" -gt 3100 ]; then echo '>>> No free Next.js port from ${walkStart} through 3100'; exit 1; fi && `
+    `if [ "$port" -gt ${walkEnd} ]; then echo '>>> No free Next.js port from ${walkStart} through ${walkEnd}'; exit 1; fi && `
   );
 };
 
@@ -131,7 +142,8 @@ export const buildWebPtyCommand = (merged: MergedProjectConfig): string => {
     `until curl -fsS '${healthUrl}' 2>/dev/null | grep -qE '${API_HEALTH_READY_PATTERN}'; do sleep 2; done && ` +
     `echo '>>> ${apiLabel} ready. Starting Next.js...' && ${buildNextDevPortWalk(merged.apiPort, merged.webPortStart)}` +
     `${buildWebDevPortPin()}` +
-    `echo ">>> ${merged.id} Web (Next.js :$port)" && ${buildNextDevRun()}`
+    `echo ">>> ${merged.id} Web (Next.js :$port)" && ` +
+    teeDevOutput(projectDevLogPath(merged.id, 'web'), buildNextDevRun())
   );
 };
 
@@ -154,12 +166,21 @@ export const buildRunningStatusPtyCommand = (
   label: string,
   port: number,
   orphan = false,
+  logPath?: string,
 ): string => {
+  if (orphan && logPath) {
+    const escaped = shellEscape(logPath);
+    return (
+      `echo '>>> ${label} — running on :${port}' && ` +
+      `echo '>>> Reattached to the dev log.' && ` +
+      `exec tail -n 80 -F '${escaped}'`
+    );
+  }
   if (orphan) {
     return (
-      `echo '>>> ${label} — detected on :${port}' && ` +
-      `echo 'Started outside this hub session (or hub-express restarted). Live logs are not available.' && ` +
-      `echo 'Press Run again to attach fresh terminals, or close this tab.' && ` +
+      `echo '>>> ${label} — running on :${port}' && ` +
+      `echo 'This server was started before dev logs were saved, so this tab has no output.' && ` +
+      `echo 'Press Run once. After that, a hub reload tails the log.' && ` +
       `exec tail -f /dev/null`
     );
   }
@@ -185,7 +206,8 @@ export const buildStorageExpressPtyCommand = (
   return (
     `cd '${dir}' && ${nvm} && export PORT=${storagePort} && ` +
     `echo '>>> ${merged.id} Storage (:${storagePort})' && ` +
-    `git pull --ff-only && npm run dev`
+    `git pull --ff-only && ` +
+    teeDevOutput(projectDevLogPath(merged.id, 'storage-express'), 'npm run dev')
   );
 };
 
@@ -196,7 +218,8 @@ export const buildWebOnlyPtyCommand = (merged: MergedProjectConfig): string => {
   return (
     `cd '${dir}' && ${nvm} && ${apiEnv}${buildNextDevPortWalk(merged.apiPort, merged.webPortStart)}` +
     `${buildWebDevPortPin()}` +
-    `echo ">>> ${merged.id} Web (Next.js :$port)" && ${buildNextDevRun()}`
+    `echo ">>> ${merged.id} Web (Next.js :$port)" && ` +
+    teeDevOutput(projectDevLogPath(merged.id, 'web'), buildNextDevRun())
   );
 };
 

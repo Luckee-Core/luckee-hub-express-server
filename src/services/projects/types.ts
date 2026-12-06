@@ -107,6 +107,14 @@ export type HubProjectRepo = {
   healthPath?: string;
 };
 
+export type ProjectPortLeases = {
+  storage?: number;
+  express?: number;
+  web?: number;
+  dispatcher?: number;
+  'dispatcher-web'?: number;
+};
+
 export type ProjectLocalEntry = {
   enabled?: boolean;
   webDir?: string;
@@ -115,8 +123,15 @@ export type ProjectLocalEntry = {
   dispatcherDir?: string;
   repoDirs?: Record<string, string>;
   workspaceFile?: string;
-  /** Override registry defaultWebPortStart (e.g. lead-studio → 3033). */
+  /** @deprecated Play writes `ports.web`; kept for migration reads only. */
   webPortStart?: number;
+  /** Loopback ports assigned at Play and reused on later runs. */
+  ports?: ProjectPortLeases;
+  /** Opened in Chrome after Run (e.g. `/dashboard`). */
+  webOpenPath?: string;
+  supabase?: SupabaseConfig;
+  /** Storage repo only: Run also starts storage when no dispatcher spawns it. */
+  storageStartWithRun?: boolean;
 };
 
 export type HubLocalConfig = {
@@ -164,6 +179,8 @@ export type HubProject = {
 export type ListProjectsData = {
   projects: HubProject[];
   repos: HubProjectRepo[];
+  /** Set when Code Control was unreachable and the list used cache or hub.local.json. */
+  catalogWarning?: string;
 };
 
 export type MergedProjectConfig = {

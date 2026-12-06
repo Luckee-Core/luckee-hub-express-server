@@ -1,6 +1,11 @@
 import path from 'path';
 
-import { mergeProjectConfig, readLocalConfig, readRegistry } from '../projects';
+import {
+  findProjectById,
+  loadProjectCatalog,
+  mergeProjectConfig,
+  readLocalConfig,
+} from '../projects';
 import type { LocalDatabaseConfig } from '../../services/local-database/types';
 import type { MergedProjectConfig, ProjectRegistryEntry } from '../../services/projects/types';
 import { resolveDatabaseRepoDir } from './resolve-database-repo-dir';
@@ -14,13 +19,13 @@ export type ResolvedProjectForDatabase = {
 /**
  * Resolve project registry entry and merged config for local database operations.
  */
-export const resolveProjectForDatabase = (
+export const resolveProjectForDatabase = async (
   projectId: string,
   hubRoot: string,
-): ResolvedProjectForDatabase | null => {
-  const registry = readRegistry(hubRoot);
+): Promise<ResolvedProjectForDatabase | null> => {
+  const { entries: registry } = await loadProjectCatalog(hubRoot);
   const localConfig = readLocalConfig(hubRoot);
-  const entry = registry.find((item) => item.id === projectId);
+  const entry = findProjectById(registry, projectId);
   if (!entry?.localDatabase) {
     return null;
   }

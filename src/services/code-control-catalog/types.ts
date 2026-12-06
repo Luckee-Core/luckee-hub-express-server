@@ -23,7 +23,7 @@ export type CodeControlSoftwareSystemRepo = {
   repo_url: string;
 };
 
-/** One row in the Add from Code Control list. */
+/** One row in GET /api/code-control/software-systems. */
 export type CodeControlCatalogItem = {
   softwareSystemId: string;
   name: string;
@@ -31,14 +31,6 @@ export type CodeControlCatalogItem = {
   isActive: boolean;
   repoCount: number;
   repoRoles: string[];
-  /** Hub project id when this system is already in the registry. */
+  /** Hub project id when local setup paths exist for this system. */
   hubProjectId: string | null;
-};
-
-export type ImportCodeControlSystemResult = {
-  projectId: string;
-  created: boolean;
-  repoNames: string[];
-  /** Repos Code Control lists that the hub cannot run (unknown roles), plus other notes. */
-  warnings: string[];
 };

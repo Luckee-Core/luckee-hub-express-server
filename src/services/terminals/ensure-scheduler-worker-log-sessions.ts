@@ -1,5 +1,11 @@
 import { fetchSchedulerWorkers } from '../../utils/local-scheduler/fetch-scheduler-workers';
-import { mergeProjectConfig, readLocalConfig, readRegistry } from '../../utils/projects';
+import {
+  findProjectById,
+  loadProjectCatalog,
+  mergeProjectConfig,
+  readLocalConfig,
+  resolveProjectLocalEntry,
+} from '../../utils/projects';
 import { getListenerSnapshot, snapshotPortOwnedBy } from '../../utils/projects/listener-snapshot';
 import { hasProjectRole, isRoleSuppressed } from './session-registry';
 import { buildSchedulerWorkerLogPtyCommand, spawnProjectPty } from './spawn-project-pty';
@@ -38,10 +44,12 @@ const shouldAttachWorkerLog = (worker: {
 export const ensureSchedulerWorkerLogSessions = async (
   hubRoot: string,
 ): Promise<TerminalSessionInfo[]> => {
-  const registry = readRegistry(hubRoot);
+  const { entries: registry } = await loadProjectCatalog(hubRoot);
   const localConfig = readLocalConfig(hubRoot);
-  const schedulerEntry = registry.find((entry) => entry.id === LOCAL_SCHEDULER_PROJECT_ID);
-  const schedulerLocal = localConfig.projects?.[LOCAL_SCHEDULER_PROJECT_ID];
+  const schedulerEntry = findProjectById(registry, LOCAL_SCHEDULER_PROJECT_ID);
+  const schedulerLocal = schedulerEntry
+    ? resolveProjectLocalEntry(localConfig, schedulerEntry)
+    : undefined;
 
   if (!schedulerEntry || !schedulerLocal || schedulerLocal.enabled === false) {
     return [];

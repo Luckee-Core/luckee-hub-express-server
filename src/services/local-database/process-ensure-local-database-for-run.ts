@@ -24,7 +24,7 @@ const isLocalDatabaseReady = (context: LocalDatabaseProbeContext): boolean =>
 export const processEnsureLocalDatabaseForRun = async (
   projectId: string,
 ): Promise<EnsureLocalDatabaseResult> => {
-  const resolved = resolveProjectForDatabase(projectId, getHubRoot());
+  const resolved = await resolveProjectForDatabase(projectId, getHubRoot());
   if (!resolved) {
     return { success: true, message: 'No local database configured' };
   }

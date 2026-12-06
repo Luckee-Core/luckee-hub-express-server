@@ -8,10 +8,7 @@ import {
   type ListenerSnapshot,
 } from './listener-snapshot';
 import { findOwnedNextWebUrlAsync, isNextDevServerAsync } from './probe-project-live-async';
-
-/** Next.js dev starts here and walks forward when the port is taken (same as wait-for-project-ready). */
-const WEB_PORT_WALK_START = 3000;
-const WEB_PORT_WALK_END = 3100;
+import { WEB_PORT_WALK_END, WEB_PORT_WALK_START } from './wait-for-project-ready';
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 

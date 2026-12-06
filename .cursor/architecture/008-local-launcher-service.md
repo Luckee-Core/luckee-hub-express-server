@@ -17,8 +17,8 @@ Accepted
 
 ### No database v1 (catalog only)
 
-- Project catalog: `data/projects.registry.json`
-- Machine paths: `hub.local.json` → `projects`
+- Project catalog: **Code Control** via `loadProjectCatalog()` (see [038](./038-code-control-catalog-and-play-ports.md))
+- Machine paths and port leases: `hub.local.json` → `projects`
 - Job state: `/tmp/luckee-hub/jobs/{jobId}.json`
 
 Local Postgres setup for individual projects is handled by the **local-database** service (ADR 011).

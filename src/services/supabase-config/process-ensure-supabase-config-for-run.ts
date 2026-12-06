@@ -7,8 +7,10 @@ type EnsureResult =
 /**
  * Block Run when the project requires Supabase env and keys are missing.
  */
-export const processEnsureSupabaseConfigForRun = (projectId: string): EnsureResult => {
-  const status = readSupabaseKeyStatus(projectId);
+export const processEnsureSupabaseConfigForRun = async (
+  projectId: string,
+): Promise<EnsureResult> => {
+  const status = await readSupabaseKeyStatus(projectId);
   if (!status) {
     return { success: true, message: 'No Supabase config required' };
   }

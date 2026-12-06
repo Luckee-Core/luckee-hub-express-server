@@ -1,6 +1,6 @@
 import path from 'path';
 
-import { mergeProjectConfig, readLocalConfig, readRegistry } from '../projects';
+import { resolveProjectForHub } from '../projects';
 import type { ProjectRegistryEntry, MergedProjectConfig } from '../../services/projects/types';
 
 export type ResolvedProjectContext = {
@@ -12,19 +12,18 @@ export type ResolvedProjectContext = {
 /**
  * Resolve registry entry and merged local config for env operations.
  */
-export const resolveProjectContext = (
+export const resolveProjectContext = async (
   projectId: string,
   hubRoot: string,
-): ResolvedProjectContext | null => {
-  const registry = readRegistry(hubRoot);
-  const localConfig = readLocalConfig(hubRoot);
-  const entry = registry.find((item) => item.id === projectId);
-  if (!entry) {
+): Promise<ResolvedProjectContext | null> => {
+  const resolved = await resolveProjectForHub(projectId, hubRoot);
+  if (!resolved) {
     return null;
   }
-  const luckeeParent = localConfig.luckeeParent ?? localConfig.workspaceParent;
-  const merged = luckeeParent ? mergeProjectConfig(entry, localConfig) : null;
-  return { entry, merged, luckeeParent };
+  const luckeeParent =
+    resolved.localConfig.luckeeParent ?? resolved.localConfig.workspaceParent;
+  const merged = luckeeParent ? resolved.merged : null;
+  return { entry: resolved.entry, merged, luckeeParent };
 };
 
 export const getHubRoot = (): string => path.resolve(__dirname, '../../..');

@@ -13,12 +13,12 @@ export type OpenRepoFolderResult = { ok: true; dir: string } | { ok: false; erro
  * Reveal one repo checkout in Finder. The path is resolved server-side from the registry and
  * hub.local.json — the client only names the repo, never a filesystem path.
  */
-export const processOpenRepoFolder = (
+export const processOpenRepoFolder = async (
   projectId: string,
   role: HubProjectRepoRole,
   repoName: string,
-): OpenRepoFolderResult => {
-  const ctx = resolveProjectContext(projectId, getHubRoot());
+): Promise<OpenRepoFolderResult> => {
+  const ctx = await resolveProjectContext(projectId, getHubRoot());
   if (!ctx) {
     return { ok: false, error: 'Project not found' };
   }

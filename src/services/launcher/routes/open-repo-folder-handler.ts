@@ -17,7 +17,7 @@ const ROLES: HubProjectRepoRole[] = [
  * POST /api/launcher/projects/:id/open-folder — reveal a repo checkout in Finder.
  * Body: { role, repoName }
  */
-export const openRepoFolderHandler = (req: Request, res: Response): void => {
+export const openRepoFolderHandler = async (req: Request, res: Response): Promise<void> => {
   const projectId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const role = String(req.body?.role ?? '') as HubProjectRepoRole;
   const repoName = String(req.body?.repoName ?? '');
@@ -30,7 +30,7 @@ export const openRepoFolderHandler = (req: Request, res: Response): void => {
   }
 
   try {
-    const result = processOpenRepoFolder(projectId, role, repoName);
+    const result = await processOpenRepoFolder(projectId, role, repoName);
     if (!result.ok) {
       console.log('📤 [launcher.openRepoFolderHandler] Sending response', { statusCode: 400 });
       res.status(400).json({ success: false, error: result.error });

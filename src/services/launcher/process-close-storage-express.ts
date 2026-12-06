@@ -2,8 +2,7 @@ import {
   getStorageExpressRegistryRepo,
   mergeProjectConfig,
   projectHasStorageExpressRepo,
-  readLocalConfig,
-  readRegistry,
+  resolveProjectForHub,
 } from '../../utils/projects';
 import { getHubRoot } from '../../utils/projects/get-hub-root';
 import {
@@ -33,12 +32,11 @@ export const processCloseStorageExpress = async (
 ): Promise<CloseStorageExpressResult | { error: string; status: 400 }> => {
   console.log('🚀 [launcher.processCloseStorageExpress] Closing storage', { projectId });
 
-  const hubRoot = getHubRoot();
-  const registry = readRegistry(hubRoot);
-  const entry = registry.find((project) => project.id === projectId);
-  if (!entry || !projectHasStorageExpressRepo(entry)) {
+  const resolved = await resolveProjectForHub(projectId, getHubRoot());
+  if (!resolved || !projectHasStorageExpressRepo(resolved.entry)) {
     return { error: 'Project has no Storage Express repo', status: 400 };
   }
+  const entry = resolved.entry;
 
   const sessionIds = listSessionRecords()
     .filter(
@@ -52,8 +50,11 @@ export const processCloseStorageExpress = async (
   }
   await Promise.all(sessionIds.map(waitForSessionStop));
 
-  const merged = mergeProjectConfig(entry, readLocalConfig(hubRoot));
-  const storagePort = getStorageExpressRegistryRepo(entry)?.defaultApiPort ?? 3010;
+  const merged = resolved.merged ?? mergeProjectConfig(entry, resolved.localConfig);
+  const storagePort =
+    resolved.merged?.local?.ports?.storage ??
+    getStorageExpressRegistryRepo(entry)?.defaultApiPort ??
+    3010;
   let killedListenerCount = 0;
   if (merged?.storageExpressDir && storagePort > 0) {
     killedListenerCount = await killPortListenersOwnedByDirAsync(storagePort, merged.storageExpressDir);

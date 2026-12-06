@@ -5,7 +5,7 @@ import {
   parseRunTargetsFromBody,
   resolveRunTargets,
 } from '../run-project-targets';
-import { readRegistry } from '../../../utils/projects';
+import { resolveProjectForHub } from '../../../utils/projects';
 import { getHubRoot } from '../../../utils/projects/get-hub-root';
 
 /**
@@ -27,12 +27,12 @@ export const runProjectHandler = async (req: Request, res: Response): Promise<vo
   // Restart from the repo header passes false so a Web restart does not open another Chrome tab.
   const openChrome = (req.body as { openChrome?: unknown } | undefined)?.openChrome !== false;
 
-  const hubRoot = getHubRoot();
-  const entry = readRegistry(hubRoot).find((project) => project.id === projectId);
-  if (!entry) {
+  const resolved = await resolveProjectForHub(projectId, getHubRoot());
+  if (!resolved) {
     res.status(400).json({ success: false, error: 'Project not found' });
     return;
   }
+  const entry = resolved.entry;
 
   const resolvedTargets = resolveRunTargets(entry, parsedTargets);
   if ('error' in resolvedTargets) {

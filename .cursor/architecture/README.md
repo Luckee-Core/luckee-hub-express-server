@@ -19,7 +19,7 @@ ADRs for **luckee-hub-express-server** (forked from express-server-template).
 
 8. [008 – Local launcher service](./008-local-launcher-service.md) — `127.0.0.1` bind, launcher API, projects naming.
 9. [009 – Embedded terminal service](./009-embedded-terminal-service.md) — `node-pty`, WebSocket, bottom-dock PTYs.
-10. [010 – Projects catalog and rename](./010-projects-catalog-and-rename.md) — `projects.registry.json`, `/api/projects`.
+10. [010 – Projects catalog and rename](./010-projects-catalog-and-rename.md) — Code Control catalog, `/api/projects`.
 11. [011 – Local database service](./011-local-database-service.md) — Postgres probe/setup for hooked-up projects.
 12. [012 – Project setup into luckee/](./012-project-setup-into-luckee.md) — Clone + npm install, `luckeeParent`, Setup job.
 13. [013 – Supabase config service](./013-supabase-config-service.md) — Upsert Supabase keys into express `.env` from Hub.
@@ -30,8 +30,9 @@ ADRs for **luckee-hub-express-server** (forked from express-server-template).
 22. [022 – Scheduler worker log terminals](./022-scheduler-worker-log-terminals.md) — `tail -F` PTYs from local-scheduler `/api/workers`.
 34. [034 – Integrations platform (Hub registry Phase 0)](./034-integrations-platform-hub.md) — integration-manager, on-device-express-dispatcher, MISLM storage ports.
 35. [035 – Launch links](./035-launch-links.md) — `GET /launch/:projectId?path=` opens a project at its live web port, starting API/Web first if needed.
-36. [036 – Add from Code Control](./036-add-from-code-control.md) — Import a Code Control software system (repos, ports, migrations) into the registry through the main gateway.
+36. [036 – Add from Code Control](./036-add-from-code-control.md) — Gateway to Code Control (catalog/import superseded by 038).
 37. [037 – Activity monitor](./037-activity-monitor.md) — Per-request operations with timed steps and event-loop freeze detection; no synchronous shell work on request paths.
+38. [038 – Code Control catalog and Play port leases](./038-code-control-catalog-and-play-ports.md) — Live catalog from Code Control; port leases in `hub.local.json` at Play.
 
 ## How to use
 

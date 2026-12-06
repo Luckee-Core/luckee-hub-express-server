@@ -9,18 +9,18 @@ import {
   apiDepsInstalled,
   detectApiRuntime,
   getStorageExpressRegistryRepo,
-  mergeProjectConfig,
   projectHasNextjsRepo,
-  readLocalConfig,
-  readRegistry,
+  processAllocatePorts,
+  resolveProjectForHub,
   withResolvedApiPort,
   writeResolvedProjectPorts,
 } from '../../utils/projects';
+import { upsertEnvKeys } from '../../utils/supabase-config/upsert-env-keys';
+import type { HubProjectRepoRole, MergedProjectConfig } from '../projects/types';
 import { waitForExpressHealth } from '../../utils/projects/wait-for-project-ready';
 import {
   findOwnedNextWebUrlFresh,
   isApiRunningAsync,
-  resolveProjectPortsForRunAsync,
   waitForOwnedNextWebUrlAsync,
 } from '../../utils/projects/port-probes-async';
 import {
@@ -48,7 +48,7 @@ const hasNodeModules = (dir?: string): boolean => !!(dir && fs.existsSync(`${dir
 const completeEmbeddedJob = async (
   jobId: string,
   projectId: string,
-  merged: NonNullable<ReturnType<typeof mergeProjectConfig>>,
+  merged: MergedProjectConfig,
   sessions: TerminalSessionInfo[],
   needsExpressWait: boolean,
   webPortStart: number,
@@ -210,12 +210,12 @@ export const processRunEmbedded = async (
   options: ProcessRunEmbeddedOptions = {},
 ): Promise<RunEmbeddedResult | null> => {
   const hubRoot = path.resolve(__dirname, '../../..');
-  const registry = readRegistry(hubRoot);
-  const localConfig = readLocalConfig(hubRoot);
-  const entry = registry.find((s) => s.id === projectId);
-  if (!entry) {
+  const resolved = await resolveProjectForHub(projectId, hubRoot);
+  if (!resolved?.merged) {
     return null;
   }
+  const entry = resolved.entry;
+  const canonicalProjectId = entry.id;
 
   const resolvedTargets = resolveRunTargets(entry, options.targets);
   if ('error' in resolvedTargets) {
@@ -226,19 +226,37 @@ export const processRunEmbedded = async (
   const wantsWeb = runTargetsInclude(targets, 'web');
   const wantsStorage = runTargetsInclude(targets, 'storage');
 
-  const merged = mergeProjectConfig(entry, localConfig);
-  if (!merged) {
-    return null;
+  const merged = resolved.merged;
+
+  const rolesToAllocate: HubProjectRepoRole[] = [];
+  if (wantsStorage) {
+    rolesToAllocate.push('storage');
+  }
+  if (wantsExpress) {
+    rolesToAllocate.push('express');
+  }
+  if (wantsWeb) {
+    rolesToAllocate.push('web');
   }
 
-  const { apiPort, webPortStart, apiUrl } = await resolveProjectPortsForRunAsync(merged);
+  const { apiPort, webPortStart, apiUrl, storagePort } = await processAllocatePorts({
+    merged,
+    roles: rolesToAllocate,
+    hubRoot,
+  });
+
+  if (wantsExpress && wantsStorage && storagePort > 0 && merged.expressDir) {
+    upsertEnvKeys(merged.expressDir, {
+      STORAGE_URL: `http://127.0.0.1:${storagePort}`,
+    });
+  }
   const runMerged = {
     ...withResolvedApiPort(merged, apiPort),
     webPortStart,
   };
-  clearSuppressedRolesForTargets(projectId, targets);
-  await stopProjectDevServersForRun(projectId, entry, runMerged, targets);
-  writeResolvedProjectPorts(projectId, {
+  clearSuppressedRolesForTargets(canonicalProjectId, targets);
+  await stopProjectDevServersForRun(canonicalProjectId, entry, runMerged, targets);
+  writeResolvedProjectPorts(canonicalProjectId, {
     apiPort,
     webPortStart,
     apiUrl,
@@ -296,7 +314,7 @@ export const processRunEmbedded = async (
   }
 
   if (wantsExpress) {
-    const supabaseEnsure = processEnsureSupabaseConfigForRun(projectId);
+    const supabaseEnsure = await processEnsureSupabaseConfigForRun(projectId);
     if ('error' in supabaseEnsure) {
     writeJobFile({
       jobId,
@@ -316,7 +334,7 @@ export const processRunEmbedded = async (
     const storagePort = getStorageExpressRegistryRepo(entry)?.defaultApiPort ?? 0;
     const storageUp = await isApiRunningAsync(storagePort, runMerged.storageExpressDir);
     if (!storageUp) {
-      const storage = processRunStorageExpress(projectId);
+      const storage = await processRunStorageExpress(canonicalProjectId);
       if ('error' in storage) {
         writeJobFile({
           jobId,

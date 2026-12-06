@@ -23,7 +23,7 @@ export const processRestartStorageExpress = async (
     return closeResult;
   }
 
-  const runResult = processRunStorageExpress(projectId);
+  const runResult = await processRunStorageExpress(projectId);
   if ('error' in runResult) {
     return runResult;
   }

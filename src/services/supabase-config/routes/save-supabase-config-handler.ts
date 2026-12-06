@@ -5,12 +5,12 @@ import { processSaveSupabaseConfig } from '../process-save-supabase-config';
 /**
  * POST /api/projects/:id/supabase/config — upsert Supabase keys into express .env.
  */
-export const saveSupabaseConfigHandler = (req: Request, res: Response): void => {
+export const saveSupabaseConfigHandler = async (req: Request, res: Response): Promise<void> => {
   const projectId = String(req.params.id ?? '');
   console.log('📥 [supabase-config.saveSupabaseConfigHandler] Request received', { projectId });
 
   try {
-    const result = processSaveSupabaseConfig(projectId, {
+    const result = await processSaveSupabaseConfig(projectId, {
       supabaseUrl: String(req.body?.supabaseUrl ?? ''),
       serviceKey: String(req.body?.serviceKey ?? ''),
     });

@@ -16,7 +16,7 @@ export const postDataPlaneHandler = async (req: Request, res: Response) => {
   }
 
   try {
-    const result = processSetDataPlane(projectId, optionId);
+    const result = await processSetDataPlane(projectId, optionId);
     if (!result.success) {
       return res.status(400).json({ success: false, error: result.message });
     }

@@ -21,7 +21,7 @@ export const postProjectEnvHandler = async (req: Request, res: Response) => {
   }
 
   try {
-    const result = processSaveProjectEnv({ projectId, role, repoName, values });
+    const result = await processSaveProjectEnv({ projectId, role, repoName, values });
     if (!result.success) {
       return res.status(400).json({ success: false, error: result.message, data: result.probe });
     }

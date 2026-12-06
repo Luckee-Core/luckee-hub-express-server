@@ -1,3 +1,5 @@
+import fs from 'fs';
+
 import type { ProjectLocalEntry, ProjectRegistryEntry } from '../projects/types';
 import {
   getStorageExpressRegistryRepo,
@@ -10,7 +12,7 @@ import type { ListenerSnapshot } from '../../utils/projects/listener-snapshot';
 import { snapshotPortOwnedBy } from '../../utils/projects/listener-snapshot';
 import { findOwnedNextWebUrlAsync } from '../../utils/projects/probe-project-live-async';
 import { hasProjectRole, isRoleSuppressed } from './session-registry';
-import { buildRunningStatusPtyCommand, spawnProjectPty } from './spawn-project-pty';
+import { buildRunningStatusPtyCommand, projectDevLogPath, spawnProjectPty } from './spawn-project-pty';
 import type { TerminalSessionInfo } from './types';
 
 type EnsureProjectTerminalSessionsInput = {
@@ -36,6 +38,13 @@ export const ensureProjectTerminalSessions = async (
 
   const spawned: TerminalSessionInfo[] = [];
   const orphan = input.orphan ?? false;
+  const reattachLog = (role: string): string | undefined => {
+    if (!orphan) {
+      return undefined;
+    }
+    const logPath = projectDevLogPath(input.entry.id, role);
+    return fs.existsSync(logPath) ? logPath : undefined;
+  };
 
   if (projectHasExpressRepo(input.entry) && merged.expressDir) {
     const expressHealthy = snapshotPortOwnedBy(input.snapshot, merged.apiPort, merged.expressDir);
@@ -49,7 +58,12 @@ export const ensureProjectTerminalSessions = async (
           projectId: input.entry.id,
           role: 'express',
           label: `${input.entry.name} API`,
-          command: buildRunningStatusPtyCommand(`${input.entry.name} API`, merged.apiPort, orphan),
+          command: buildRunningStatusPtyCommand(
+            `${input.entry.name} API`,
+            merged.apiPort,
+            orphan,
+            reattachLog('express'),
+          ),
           cwd: merged.expressDir,
           port: merged.apiPort,
           kind: 'status',
@@ -76,6 +90,7 @@ export const ensureProjectTerminalSessions = async (
             `${input.entry.name} Storage`,
             storagePort,
             orphan,
+            reattachLog('storage-express'),
           ),
           cwd: merged.storageExpressDir,
           port: storagePort,
@@ -94,7 +109,12 @@ export const ensureProjectTerminalSessions = async (
           projectId: input.entry.id,
           role: 'web',
           label: `${input.entry.name} Web`,
-          command: buildRunningStatusPtyCommand(`${input.entry.name} Web`, port, orphan),
+          command: buildRunningStatusPtyCommand(
+            `${input.entry.name} Web`,
+            port,
+            orphan,
+            reattachLog('web'),
+          ),
           cwd: merged.webDir,
           port,
           kind: 'status',

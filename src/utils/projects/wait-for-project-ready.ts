@@ -10,7 +10,8 @@ import { getListenerSnapshot, snapshotPortOwnedBy } from './listener-snapshot';
 
 /** Next.js dev starts here and walks forward when the port is taken. */
 export const WEB_PORT_WALK_START = 3000;
-export const WEB_PORT_WALK_END = 3100;
+/** Includes studio web ports above the old 3000–3100 walk (for example 3119). */
+export const WEB_PORT_WALK_END = 3299;
 
 const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
@@ -52,8 +53,8 @@ export const waitForExpressHealth = async (
   const deadline = Date.now() + maxSeconds * 1000;
   let lastHealthCallAt = 0;
   while (Date.now() < deadline) {
-    // Async listener snapshot, not sync lsof: this loop runs every second for up to 3 min (ADR 037).
-    if (!snapshotPortOwnedBy(await getListenerSnapshot({ force: true }), apiPort, ownerDir)) {
+    // Reuse the short-lived listener snapshot. Forcing a new lsof every second froze the hub.
+    if (!snapshotPortOwnedBy(await getListenerSnapshot(), apiPort, ownerDir)) {
       await sleep(1000);
       continue;
     }
@@ -172,7 +173,7 @@ export const findNextWebUrl = (
 ): string | undefined => findWebUrlOnPorts(webPort, scanMax, ownerDir);
 
 /**
- * Next.js for this repo anywhere in the 3000–3100 walk (cwd must match `ownerDir`).
+ * Next.js for this repo anywhere in the web port range (cwd must match `ownerDir`).
  */
 export const findOwnedNextWebUrl = (ownerDir?: string): string | undefined => {
   const ports = listListeningTcpPorts()
@@ -221,7 +222,7 @@ export const waitForNextWebUrl = async (
 };
 
 /**
- * Poll until this repo's Next.js is listening somewhere in the 3000–3100 walk.
+ * Poll until this repo's Next.js is listening somewhere in the web port range.
  */
 export const waitForOwnedNextWebUrl = async (
   maxSeconds = 120,

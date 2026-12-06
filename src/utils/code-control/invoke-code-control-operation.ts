@@ -35,7 +35,7 @@ export const invokeCodeControlOperation = async <T>(
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Code Control unreachable through the gateway at ${config.gatewayUrl} (${message})`);
+    throw new Error(`Studio gateway unreachable at ${config.gatewayUrl} (${message})`);
   }
 
   const text = await response.text();

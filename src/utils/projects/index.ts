@@ -40,8 +40,14 @@ export {
   writeProjectWorkspaceFile,
 } from './write-project-workspace-file';
 export type { WriteProjectWorkspaceFileResult } from './write-project-workspace-file';
-export { readRegistry } from './read-registry';
-export { writeRegistry } from './write-registry';
+export { loadProjectCatalog } from './load-project-catalog';
+export type { LoadedProjectCatalog } from './load-project-catalog';
+export { findProjectById } from './find-project-by-id';
+export { resolveProjectLocalEntry } from './resolve-project-local-entry';
+export { resolveProjectForHub } from './resolve-project-for-hub';
+export type { ResolvedProjectForHub } from './resolve-project-for-hub';
+export { processAllocatePorts } from './process-allocate-ports';
+export type { AllocatePortsResult } from './process-allocate-ports';
 export * from './port-probes';
 export {
   findExpressApiPort,

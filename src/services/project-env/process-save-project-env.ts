@@ -15,14 +15,16 @@ export type SaveProjectEnvInput = {
 /**
  * Upsert env keys for one repo and return an updated probe.
  */
-export const processSaveProjectEnv = (input: SaveProjectEnvInput): ProjectEnvSaveResult => {
-  const probeBefore = processGetProjectEnv(input);
+export const processSaveProjectEnv = async (
+  input: SaveProjectEnvInput,
+): Promise<ProjectEnvSaveResult> => {
+  const probeBefore = await processGetProjectEnv(input);
   if (!probeBefore.cloned) {
     return { success: false, message: probeBefore.message ?? 'Repo not available', probe: probeBefore };
   }
 
   const hubRoot = getHubRoot();
-  const ctx = resolveProjectContext(input.projectId, hubRoot);
+  const ctx = await resolveProjectContext(input.projectId, hubRoot);
   if (!ctx?.merged) {
     return { success: false, message: 'Project not configured in hub.local.json', probe: probeBefore };
   }
@@ -59,7 +61,7 @@ export const processSaveProjectEnv = (input: SaveProjectEnvInput): ProjectEnvSav
   }
 
   upsertEnvKeys(repoDir, toWrite);
-  const probe = processGetProjectEnv(input);
+  const probe = await processGetProjectEnv(input);
   return {
     success: true,
     message: 'Saved',

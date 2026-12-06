@@ -33,8 +33,10 @@ export type SupabaseKeyStatus = {
 /**
  * Sync key-presence check (no network). Used by the probe and to gate Run.
  */
-export const readSupabaseKeyStatus = (projectId: string): SupabaseKeyStatus | null => {
-  const resolved = resolveProjectForSupabase(projectId, getHubRoot());
+export const readSupabaseKeyStatus = async (
+  projectId: string,
+): Promise<SupabaseKeyStatus | null> => {
+  const resolved = await resolveProjectForSupabase(projectId, getHubRoot());
   if (!resolved) {
     return null;
   }
@@ -58,7 +60,7 @@ export const readSupabaseKeyStatus = (projectId: string): SupabaseKeyStatus | nu
 export const processProbeSupabaseConfig = async (projectId: string): Promise<SupabaseProbe> => {
   console.log('🚀 [supabase-config.processProbeSupabaseConfig] Starting probe', { projectId });
 
-  const status = readSupabaseKeyStatus(projectId);
+  const status = await readSupabaseKeyStatus(projectId);
   if (!status) {
     return {
       supported: false,

@@ -25,8 +25,8 @@ import {
   getNextjsRegistryRepo,
   installRepoDeps,
   readLocalConfig,
-  readRegistry,
   resolveLuckeeParent,
+  resolveProjectForHub,
   resolveProjectClonePaths,
   resolveProjectWorkspaceFilePath,
   toGithubRepoUrl,
@@ -34,7 +34,7 @@ import {
   writeProjectWorkspaceFile,
 } from '../../utils/projects';
 import { getHubRoot } from '../../utils/projects/get-hub-root';
-import { processImportCodeControlSystem } from '../code-control-catalog/process-import-code-control-system';
+import { toHubProjectId } from '../code-control-catalog/to-hub-project-id';
 
 export type SetupProjectResult = {
   jobId: string;
@@ -137,9 +137,15 @@ const findManualProjectRoot = (
   luckeeParent: string,
   registry: ProjectRegistryEntry,
 ): string | undefined => {
-  const root = path.join(luckeeParent, registry.id);
-  const hasRepo = registry.repos.some((repo) => fs.existsSync(path.join(root, repo.repoName)));
-  return hasRepo ? root : undefined;
+  const candidates = [registry.id, toHubProjectId(registry.name)];
+  for (const folder of candidates) {
+    const root = path.join(luckeeParent, folder);
+    const hasRepo = registry.repos.some((repo) => fs.existsSync(path.join(root, repo.repoName)));
+    if (hasRepo) {
+      return root;
+    }
+  }
+  return undefined;
 };
 
 /**
@@ -449,51 +455,19 @@ const runSetupJob = async (
 };
 
 /**
- * Re-import a Code Control linked project so repos added in Code Control after the
- * first import (such as dispatcher repos) are cloned and put in the workspace.
- * Best-effort: setup carries on with the registry as it is when Code Control is unreachable.
- */
-const refreshFromCodeControl = async (entry: ProjectRegistryEntry | undefined): Promise<void> => {
-  const softwareSystemId = entry?.codeControl?.softwareSystemId;
-  if (!softwareSystemId) {
-    return;
-  }
-  try {
-    const result = await processImportCodeControlSystem(softwareSystemId);
-    if ('error' in result) {
-      console.warn('⚠️ [launcher.processSetupProject] Code Control refresh failed', {
-        projectId: entry.id,
-        error: result.error,
-      });
-      return;
-    }
-    console.log('✅ [launcher.processSetupProject] Refreshed repos from Code Control', {
-      projectId: entry.id,
-      repoNames: result.repoNames,
-    });
-  } catch (error: unknown) {
-    console.warn('⚠️ [launcher.processSetupProject] Code Control refresh failed', {
-      projectId: entry.id,
-      error: error instanceof Error ? error.message : String(error),
-    });
-  }
-};
-
-/**
  * Start async setup: clone project repos and npm install into luckee/.
  */
 export const processSetupProject = async (
   projectId: string,
 ): Promise<SetupProjectResult | { error: string }> => {
   const hubRoot = getHubRoot();
-  await refreshFromCodeControl(readRegistry(hubRoot).find((project) => project.id === projectId));
-  const registry = readRegistry(hubRoot);
-  const localConfig = readLocalConfig(hubRoot);
-  const entry = registry.find((project) => project.id === projectId);
-
-  if (!entry) {
-    return { error: 'Project not found in catalog' };
+  const resolved = await resolveProjectForHub(projectId, hubRoot);
+  if (!resolved) {
+    return { error: 'Project not found in Code Control' };
   }
+  const entry = resolved.entry;
+  const localConfig = resolved.localConfig;
+  const canonicalProjectId = entry.id;
 
   const luckeeParent = resolveLuckeeParent(localConfig);
   if (!luckeeParent) {
@@ -504,27 +478,27 @@ export const processSetupProject = async (
     return { error: 'luckeeParent must be an absolute path' };
   }
 
-  expireStaleSetupJobs(projectId);
+  expireStaleSetupJobs(canonicalProjectId);
 
-  const activeJobId = getActiveSetupJobId(projectId);
+  const activeJobId = getActiveSetupJobId(canonicalProjectId);
   if (activeJobId) {
     return { jobId: activeJobId };
   }
 
   const githubOrg = localConfig.githubOrg ?? DEFAULT_GITHUB_ORG;
-  const jobId = `setup-${projectId}-${Date.now()}`;
+  const jobId = `setup-${canonicalProjectId}-${Date.now()}`;
   const steps = buildSetupSteps(entry);
 
   writeJobFile({
     jobId,
-    projectId,
+    projectId: canonicalProjectId,
     status: 'running',
     message: 'Starting setup...',
     steps,
     updatedAt: new Date().toISOString(),
   });
 
-  void runSetupJob(jobId, projectId, entry, localConfig, luckeeParent, githubOrg);
+  void runSetupJob(jobId, canonicalProjectId, entry, localConfig, luckeeParent, githubOrg);
 
   return { jobId };
 };

@@ -37,7 +37,7 @@ export const processRunLocalDatabaseStep = async (
     };
   }
 
-  const resolved = resolveProjectForDatabase(projectId, getHubRoot());
+  const resolved = await resolveProjectForDatabase(projectId, getHubRoot());
   if (!resolved) {
     return { error: 'Project not configured for local database', status: 400 };
   }
@@ -148,7 +148,7 @@ export const processRunAllLocalDatabaseSteps = async (
 ): Promise<LocalDatabaseStepResult[] | { error: string; status: 400 | 500 }> => {
   console.log('🚀 [local-database.processRunAllLocalDatabaseSteps] Starting setup', { projectId });
 
-  const resolved = resolveProjectForDatabase(projectId, getHubRoot());
+  const resolved = await resolveProjectForDatabase(projectId, getHubRoot());
   if (!resolved) {
     return { error: 'Project not configured for local database', status: 400 };
   }

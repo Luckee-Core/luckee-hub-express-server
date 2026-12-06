@@ -5,11 +5,12 @@ import {
   DEFAULT_GITHUB_ORG,
   getExpressRegistryRepo,
   getStorageExpressRegistryRepo,
+  loadProjectCatalog,
   projectHasStorageExpressRepo,
   probeProjectLiveAsync,
   probeProjectStatus,
   readLocalConfig,
-  readRegistry,
+  resolveProjectLocalEntry,
   resolveProjectWorkspaceFile,
 } from '../../utils/projects';
 import { isPostgresConsumer } from '../../utils/local-database';
@@ -40,8 +41,9 @@ export const buildProjectCard = (
   );
   const expressRepo = getExpressRegistryRepo(entry);
   const storageRepo = getStorageExpressRegistryRepo(entry);
-  const registryApiPort = expressRepo?.defaultApiPort ?? 0;
-  const storagePort = storageRepo?.defaultApiPort ?? 0;
+  const registryApiPort =
+    local?.ports?.express ?? expressRepo?.defaultApiPort ?? 0;
+  const storagePort = local?.ports?.storage ?? storageRepo?.defaultApiPort ?? 0;
 
   return {
     id: entry.id,
@@ -86,20 +88,24 @@ export const processListProjects = async (
 ): Promise<ListProjectsData> => {
   const liveProbe = options.liveProbe ?? false;
   const hubRoot = path.resolve(__dirname, '../../..');
-  const registry = readRegistry(hubRoot);
+  const { entries: registry, catalogWarning } = await loadProjectCatalog(hubRoot);
   const localConfig = readLocalConfig(hubRoot);
   const githubOrg = localConfig.githubOrg ?? DEFAULT_GITHUB_ORG;
 
   const repos = registry.flatMap((entry) => {
-    const local = localConfig.projects?.[entry.id];
+    const local = resolveProjectLocalEntry(localConfig, entry);
     return buildProjectRepos(entry, local, githubOrg);
   });
 
   const projects = liveProbe
     ? await Promise.all(
-        registry.map((entry) => buildProjectCardLive(entry, localConfig.projects?.[entry.id])),
+        registry.map((entry) =>
+          buildProjectCardLive(entry, resolveProjectLocalEntry(localConfig, entry)),
+        ),
       )
-    : registry.map((entry) => buildProjectCard(entry, localConfig.projects?.[entry.id], false));
+    : registry.map((entry) =>
+        buildProjectCard(entry, resolveProjectLocalEntry(localConfig, entry), false),
+      );
 
-  return { projects, repos };
+  return catalogWarning ? { projects, repos, catalogWarning } : { projects, repos };
 };

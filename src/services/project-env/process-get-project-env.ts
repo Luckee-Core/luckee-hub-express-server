@@ -20,9 +20,9 @@ export type GetProjectEnvInput = {
 /**
  * Build env probe for one repo checkout from `.env.example` and `.env`.
  */
-export const processGetProjectEnv = (input: GetProjectEnvInput): ProjectEnvProbe => {
+export const processGetProjectEnv = async (input: GetProjectEnvInput): Promise<ProjectEnvProbe> => {
   const hubRoot = getHubRoot();
-  const ctx = resolveProjectContext(input.projectId, hubRoot);
+  const ctx = await resolveProjectContext(input.projectId, hubRoot);
   if (!ctx) {
     return {
       role: input.role,

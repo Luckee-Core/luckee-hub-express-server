@@ -1,6 +1,6 @@
 import path from 'path';
 
-import { mergeProjectConfig, projectHasNextjsRepo, readLocalConfig, readRegistry } from '../../utils/projects';
+import { projectHasNextjsRepo, resolveProjectForHub } from '../../utils/projects';
 import { openInChrome, resolveProjectWebUrl } from '../../utils/launcher';
 
 export type OpenChromeResult =
@@ -15,20 +15,17 @@ export type OpenChromeResult =
  * Open Chrome for a project's web URL (no server start).
  */
 export const processOpenChrome = async (projectId: string): Promise<OpenChromeResult> => {
-  const hubRoot = path.resolve(__dirname, '../../..');
-  const registry = readRegistry(hubRoot);
-  const localConfig = readLocalConfig(hubRoot);
-  const entry = registry.find((s) => s.id === projectId);
-  if (!entry) {
-    console.warn('⚠️ [launcher.processOpenChrome] Project not in registry', { projectId });
+  const resolved = await resolveProjectForHub(projectId);
+  if (!resolved) {
     return { ok: false, reason: 'not-found', error: 'Project not found' };
   }
+  const entry = resolved.entry;
   if (!projectHasNextjsRepo(entry)) {
     console.warn('⚠️ [launcher.processOpenChrome] Project has no web repo', { projectId });
     return { ok: false, reason: 'no-web-repo', error: 'Project has no web app' };
   }
 
-  const merged = mergeProjectConfig(entry, localConfig);
+  const merged = resolved.merged;
   if (!merged) {
     console.warn('⚠️ [launcher.processOpenChrome] Project has no local config', { projectId });
     return { ok: false, reason: 'not-configured', error: 'Project not set up locally' };

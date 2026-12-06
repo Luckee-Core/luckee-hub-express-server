@@ -13,7 +13,7 @@ import type { LocalDatabaseProbe } from './types';
  */
 export const processProbeLocalDatabase = async (projectId: string): Promise<LocalDatabaseProbe> => {
   console.log('🚀 [local-database.processProbeLocalDatabase] Starting probe', { projectId });
-  const resolved = resolveProjectForDatabase(projectId, getHubRoot());
+  const resolved = await resolveProjectForDatabase(projectId, getHubRoot());
 
   if (!resolved) {
     return {

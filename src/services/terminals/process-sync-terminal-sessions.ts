@@ -1,6 +1,11 @@
 import path from 'path';
 
-import { mergeProjectConfig, readLocalConfig, readRegistry } from '../../utils/projects';
+import {
+  loadProjectCatalog,
+  mergeProjectConfig,
+  readLocalConfig,
+  resolveProjectLocalEntry,
+} from '../../utils/projects';
 import { getListenerSnapshot } from '../../utils/projects/listener-snapshot';
 import { ensureProjectTerminalSessions } from './ensure-project-terminal-sessions';
 import { ensureSchedulerWorkerLogSessions } from './ensure-scheduler-worker-log-sessions';
@@ -17,12 +22,12 @@ export const processSyncTerminalSessions = async (): Promise<TerminalSessionInfo
   console.log('🚀 Syncing terminal sessions with running project ports...');
 
   const hubRoot = path.resolve(__dirname, '../../..');
-  const registry = readRegistry(hubRoot);
+  const { entries: registry } = await loadProjectCatalog(hubRoot);
   const localConfig = readLocalConfig(hubRoot);
   const snapshot = await getListenerSnapshot({ force: true });
 
   for (const entry of registry) {
-    const local = localConfig.projects?.[entry.id];
+    const local = resolveProjectLocalEntry(localConfig, entry);
     if (!local || local.enabled === false) {
       continue;
     }

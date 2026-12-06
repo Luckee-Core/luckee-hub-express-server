@@ -6,7 +6,7 @@ import {
   projectHasExpressRepo,
   projectHasNextjsRepo,
   readLocalConfig,
-  readRegistry,
+  resolveProjectForHub,
 } from '../../utils/projects';
 import { getHubRoot } from '../../utils/projects/get-hub-root';
 import { probeProjectLaunchState } from '../../utils/launcher';
@@ -25,16 +25,17 @@ export type LaunchProjectError = { error: string; status: 400 | 500 };
 export const processLaunchProject = async (
   projectId: string,
 ): Promise<LaunchProjectResult | LaunchProjectError> => {
-  const hubRoot = getHubRoot();
-  const entry = readRegistry(hubRoot).find((project) => project.id === projectId);
-  if (!entry) {
+  const resolved = await resolveProjectForHub(projectId);
+  if (!resolved) {
     return { error: 'Project not found', status: 400 };
   }
+  const entry = resolved.entry;
+  const hubRoot = getHubRoot();
   if (!projectHasNextjsRepo(entry)) {
     return { error: `${entry.name} has no web app to open`, status: 400 };
   }
 
-  const merged = mergeProjectConfig(entry, readLocalConfig(hubRoot));
+  const merged = resolved.merged ?? mergeProjectConfig(entry, resolved.localConfig);
   const setupMessage = `Run Setup for ${entry.name} in Luckee Hub first`;
   if (!merged?.webDir || !fs.existsSync(`${merged.webDir}/node_modules`)) {
     return { error: `${setupMessage} (web app not installed)`, status: 400 };
@@ -63,7 +64,7 @@ export const processLaunchProject = async (
   }
 
   if (state.storageNeeded && !state.storageOk) {
-    const storage = processRunStorageExpress(projectId);
+    const storage = await processRunStorageExpress(entry.id);
     if ('error' in storage) {
       return { error: `Storage: ${storage.error}`, status: storage.status };
     }

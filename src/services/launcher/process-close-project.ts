@@ -38,7 +38,7 @@ export const processCloseProject = async (
       ? `Closed ${sessionIds.length} terminal session(s)`
       : 'No terminal sessions to close';
 
-  if (resolveProjectForDatabase(projectId, getHubRoot())) {
+  if (await resolveProjectForDatabase(projectId, getHubRoot())) {
     const pgResult = await processStopHubManagedPostgresWhenIdle(projectId);
     if ('error' in pgResult) {
       return pgResult;

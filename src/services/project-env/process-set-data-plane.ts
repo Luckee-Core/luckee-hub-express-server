@@ -6,12 +6,12 @@ import type { DataPlaneSetResult } from './types';
 /**
  * Write data-plane mode key on the API express `.env`.
  */
-export const processSetDataPlane = (
+export const processSetDataPlane = async (
   projectId: string,
   optionId: string,
-): DataPlaneSetResult => {
-  const before = processGetDataPlane(projectId);
-  const ctx = resolveProjectContext(projectId, getHubRoot());
+): Promise<DataPlaneSetResult> => {
+  const before = await processGetDataPlane(projectId);
+  const ctx = await resolveProjectContext(projectId, getHubRoot());
   if (!ctx?.entry.dataPlane) {
     return { success: false, message: 'No data plane configured', probe: before };
   }
@@ -27,6 +27,6 @@ export const processSetDataPlane = (
   }
 
   upsertEnvKeys(expressDir, { [ctx.entry.dataPlane.modeKey]: option.value });
-  const probe = processGetDataPlane(projectId);
+  const probe = await processGetDataPlane(projectId);
   return { success: true, message: `Data plane set to ${option.label}`, probe };
 };

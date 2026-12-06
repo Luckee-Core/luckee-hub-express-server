@@ -26,6 +26,8 @@ A listener on a catalog port is **not** enough to attach a status tab or treat t
 
 Status PTYs (`kind: 'status'`) are pruned on `/api/terminals/sync` when the port is no longer owned by that project.
 
+Dev commands append stdout to `/tmp/luckee-hub/logs/{projectId}-{role}.log` (`tee -a`). After hub-express restarts, sync tails that file when it exists. A server started before those log files existed still has a status tab with no output until the next Run.
+
 Closing a tab (or Close project) suppresses that role until the next Run. Sync and job polling must not reopen a session the user just killed. Job polls only return sessions that are still in the registry.
 
 When a PTY exits, `removeSession` drops the registry entry and does **not** suppress the role. The next sync omits that id. User-closed tabs still use `killSession(id, true)`.

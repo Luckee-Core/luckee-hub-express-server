@@ -28,7 +28,7 @@ export const getProjectEnvHandler = async (req: Request, res: Response) => {
   }
 
   try {
-    const data = processGetProjectEnv({ projectId, role, repoName });
+    const data = await processGetProjectEnv({ projectId, role, repoName });
     console.log('📤 [project-env.getProjectEnvHandler] ok', { sections: data.sections.length });
     return res.status(200).json({ success: true, data });
   } catch (error) {
