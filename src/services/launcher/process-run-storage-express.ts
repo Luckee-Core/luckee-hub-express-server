@@ -14,13 +14,21 @@ import {
   hasProjectRole,
 } from '../terminals/session-registry';
 import type { TerminalSessionInfo } from '../terminals/types';
+import { waitForStorageStart } from './wait-for-storage-start';
 
 export type RunStorageExpressResult = {
   sessions: TerminalSessionInfo[];
+  /** True when a Storage terminal was already open, so nothing was started. */
+  alreadyRunning: boolean;
+  /** True when Storage did not listen within the wait (it may still come up). */
+  stillStarting: boolean;
 };
 
 /**
- * Start Storage Express dev server in an embedded terminal (detail action only).
+ * Start Storage Express dev server in an embedded terminal, then wait until it listens. Reports
+ * `alreadyRunning` when a Storage terminal is open, and an error with the terminal's last lines
+ * when the command exits before listening (e.g. `git pull --ff-only` fails on a branch with no
+ * upstream), instead of reporting success for a terminal that has already closed.
  */
 export const processRunStorageExpress = async (
   projectId: string,
@@ -44,7 +52,7 @@ export const processRunStorageExpress = async (
 
   const canonicalProjectId = resolved.entry.id;
   if (hasProjectRole(canonicalProjectId, 'storage-express')) {
-    return { sessions: [] };
+    return { sessions: [], alreadyRunning: true, stillStarting: false };
   }
 
   const { storagePort } = await processAllocatePorts({
@@ -65,5 +73,15 @@ export const processRunStorageExpress = async (
     kind: 'dev',
   });
 
-  return { sessions: [session] };
+  const outcome = await waitForStorageStart(session.sessionId, storagePort, merged.storageExpressDir);
+  if (outcome.state === 'exited') {
+    console.error('❌ [launcher.processRunStorageExpress] Storage exited before listening', { projectId, outputTail: outcome.outputTail });
+    return {
+      error: `Storage stopped before it started listening on :${storagePort}.${outcome.outputTail ? `\n${outcome.outputTail}` : ''}`,
+      status: 500,
+    };
+  }
+
+  console.log('✅ [launcher.processRunStorageExpress] Storage started', { projectId, state: outcome.state, storagePort });
+  return { sessions: [session], alreadyRunning: false, stillStarting: outcome.state === 'starting' };
 };

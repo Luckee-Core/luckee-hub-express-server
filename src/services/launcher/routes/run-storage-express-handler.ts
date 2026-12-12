@@ -22,7 +22,7 @@ export const runStorageExpressHandler = async (req: Request, res: Response): Pro
 
     res.status(200).json({
       success: true,
-      data: { sessions: result.sessions },
+      data: { sessions: result.sessions, alreadyRunning: result.alreadyRunning, stillStarting: result.stillStarting },
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown error';
