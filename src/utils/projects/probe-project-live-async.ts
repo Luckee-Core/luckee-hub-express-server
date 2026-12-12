@@ -21,7 +21,12 @@ export type ProjectLiveResult = {
   webUrl?: string;
 };
 
-/** Async HEAD: true when a Next.js dev server answers on the port. Never blocks the event loop. */
+/**
+ * Async HEAD: true when a Next.js dev server answers on the port. Never blocks the event loop.
+ * Accepts `X-Powered-By: Next.js` or Next's router `Vary` header (`next-router-state-tree`), which Next sends on
+ * every App Router response, redirects included: apps with `poweredByHeader: false` (security hardening) send no
+ * X-Powered-By, and Play waited for them forever.
+ */
 export const isNextDevServerAsync = async (port: number): Promise<boolean> => {
   try {
     const response = await timedAsync(
@@ -35,7 +40,9 @@ export const isNextDevServerAsync = async (port: number): Promise<boolean> => {
         }),
       'http',
     );
-    return (response.headers.get('x-powered-by') ?? '').toLowerCase().includes('next.js');
+    const poweredBy = (response.headers.get('x-powered-by') ?? '').toLowerCase();
+    const vary = (response.headers.get('vary') ?? '').toLowerCase();
+    return poweredBy.includes('next.js') || vary.includes('next-router-state-tree');
   } catch {
     return false;
   }

@@ -208,7 +208,7 @@ export const fetchApiHealth = async (apiPort: number, healthPath: string): Promi
 };
 
 /**
- * True when Next.js dev server responds on the port.
+ * True when Next.js dev server responds on the port (X-Powered-By or Next's router Vary header).
  * When `ownerDir` is set, the listener cwd must belong to that project directory.
  */
 export const isNextDevServerOnPort = (port: number, ownerDir?: string): boolean => {
@@ -219,7 +219,10 @@ export const isNextDevServerOnPort = (port: number, ownerDir?: string): boolean 
     return false;
   }
   const out = curlProbe(`-I "http://127.0.0.1:${port}"`);
-  return !!out && out.toLowerCase().includes('x-powered-by: next.js');
+  if (!out) return false;
+  const headers = out.toLowerCase();
+  // poweredByHeader: false drops X-Powered-By; Next's router Vary header is always there (see isNextDevServerAsync).
+  return headers.includes('x-powered-by: next.js') || /^vary:.*next-router-state-tree/m.test(headers);
 };
 
 /**
