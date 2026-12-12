@@ -6,7 +6,7 @@ import {
   listListeningTcpPorts,
   portListening,
 } from './port-probes';
-import { getListenerSnapshot, snapshotPortOwnedBy } from './listener-snapshot';
+import { getListenerSnapshot, snapshotPortOwnedBy, snapshotPortsInRange } from './listener-snapshot';
 
 /** Next.js dev starts here and walks forward when the port is taken. */
 export const WEB_PORT_WALK_START = 3000;
@@ -40,21 +40,54 @@ export const isApiRunning = (apiPort: number, ownerDir?: string): boolean =>
 /** Gap between HTTP health calls while waiting for a freshly started API. */
 export const API_HEALTH_RETRY_MS = 15_000;
 
+/** Range scanned for a fresh API that ignored the assigned port (same as the launch probe). */
+const API_PORT_SCAN_START = 3000;
+const API_PORT_SCAN_END = 3999;
+/** How long the API may sit on another port before the wait gives up (it might still move). */
+const WRONG_PORT_GRACE_MS = 15_000;
+
+export type ExpressHealthWait =
+  | { state: 'healthy' }
+  | { state: 'timeout' }
+  /** The repo's API listens on `port`, not the one Hub assigned (ADR 039). */
+  | { state: 'wrong_port'; port: number };
+
 /**
  * Wait for a freshly started API (up to maxSeconds): poll the port every second (process check),
  * then confirm with an HTTP health call — at most one every 15 s, each allowed 10 s.
+ * With `ownerDir`, stops early with `wrong_port` when that repo's API listens on another port
+ * for 15 s instead of the assigned one, rather than waiting out the full timeout.
  */
 export const waitForExpressHealth = async (
   apiPort: number,
   healthPath: string,
   maxSeconds = 180,
   ownerDir?: string,
-): Promise<boolean> => {
+): Promise<ExpressHealthWait> => {
   const deadline = Date.now() + maxSeconds * 1000;
   let lastHealthCallAt = 0;
+  let wrongPortSince = 0;
   while (Date.now() < deadline) {
     // Reuse the short-lived listener snapshot. Forcing a new lsof every second froze the hub.
-    if (!snapshotPortOwnedBy(await getListenerSnapshot(), apiPort, ownerDir)) {
+    const snapshot = await getListenerSnapshot();
+    if (!snapshotPortOwnedBy(snapshot, apiPort, ownerDir)) {
+      const otherPort = ownerDir
+        ? snapshotPortsInRange(snapshot, API_PORT_SCAN_START, API_PORT_SCAN_END).find(
+            (port) => port !== apiPort && snapshotPortOwnedBy(snapshot, port, ownerDir),
+          )
+        : undefined;
+      if (otherPort === undefined) {
+        wrongPortSince = 0;
+      } else if (!wrongPortSince) {
+        wrongPortSince = Date.now();
+      } else if (Date.now() - wrongPortSince >= WRONG_PORT_GRACE_MS) {
+        console.error('❌ [projects.waitForExpressHealth] API listening on the wrong port', {
+          ownerDir,
+          assignedPort: apiPort,
+          actualPort: otherPort,
+        });
+        return { state: 'wrong_port', port: otherPort };
+      }
       await sleep(1000);
       continue;
     }
@@ -65,10 +98,10 @@ export const waitForExpressHealth = async (
     }
     lastHealthCallAt = Date.now();
     if (await fetchApiHealth(apiPort, healthPath)) {
-      return true;
+      return { state: 'healthy' };
     }
   }
-  return false;
+  return { state: 'timeout' };
 };
 
 /**

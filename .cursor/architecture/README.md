@@ -33,6 +33,7 @@ ADRs for **luckee-hub-express-server** (forked from express-server-template).
 36. [036 – Add from Code Control](./036-add-from-code-control.md) — Gateway to Code Control (catalog/import superseded by 038).
 37. [037 – Activity monitor](./037-activity-monitor.md) — Per-request operations with timed steps and event-loop freeze detection; no synchronous shell work on request paths.
 38. [038 – Code Control catalog and Play port leases](./038-code-control-catalog-and-play-ports.md) — Live catalog from Code Control; port leases in `hub.local.json` at Play.
+39. [039 – Hub owns ports](./039-hub-owns-ports.md) — Hub writes its assigned PORT into the repo's `.env` before start; a repo never picks its own port; wrong-port starts fail fast.
 
 ## How to use
 

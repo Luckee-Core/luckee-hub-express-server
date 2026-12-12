@@ -2,7 +2,6 @@ import * as pty from 'node-pty';
 
 import { ensureSpawnHelperExecutable } from '../../utils/terminals/ensure-spawn-helper';
 import { createLineTimestamper } from '../../utils/terminals/create-line-timestamper';
-import { readEnvKey } from '../../utils/supabase-config/upsert-env-keys';
 import { buildNvmShellPrefix, shellEscape } from '../../utils/projects/build-nvm-shell-prefix';
 import { detectApiRuntime } from '../../utils/projects/detect-api-runtime';
 import type { MergedProjectConfig } from '../projects/types';
@@ -43,21 +42,11 @@ const API_HEALTH_READY_PATTERN =
 /**
  * Build shell command to start the API dev server in a PTY.
  * Node runs npm. Python activates .venv and runs main.py.
+ * Always on the port Hub assigned (`merged.apiPort`), never the repo's own .env PORT (ADR 039).
  */
-export const resolveExpressRunPort = (merged: MergedProjectConfig): number => {
-  const fromEnv = merged.expressDir ? readEnvKey(merged.expressDir, 'PORT') : null;
-  if (fromEnv) {
-    const port = Number(fromEnv);
-    if (Number.isFinite(port) && port > 0) {
-      return port;
-    }
-  }
-  return merged.apiPort;
-};
-
 export const buildExpressPtyCommand = (merged: MergedProjectConfig): string => {
   const dir = shellEscape(merged.expressDir ?? '');
-  const runPort = resolveExpressRunPort(merged);
+  const runPort = merged.apiPort;
   const runtime = detectApiRuntime(merged.expressDir);
   if (runtime === 'python') {
     return (

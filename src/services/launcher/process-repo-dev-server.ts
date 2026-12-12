@@ -9,11 +9,8 @@ import {
   killPortListenersOwnedByDirAsync,
   waitForPortReleaseAsync,
 } from '../../utils/projects/port-probes-async';
-import {
-  buildRepoPtyCommand,
-  resolveExpressRunPort,
-  spawnProjectPty,
-} from '../terminals/spawn-project-pty';
+import { getPreferredApiPort } from '../../utils/projects/resolve-project-ports';
+import { buildRepoPtyCommand, spawnProjectPty } from '../terminals/spawn-project-pty';
 import {
   killSession,
   listSessionRecords,
@@ -123,7 +120,7 @@ export const processRunRepoDevServer = (
       resolved.port,
       resolved.repo.repoType === 'nextjs',
       resolved.repo.role === 'console' && resolved.merged.expressDir
-        ? `http://localhost:${resolveExpressRunPort(resolved.merged)}`
+        ? `http://localhost:${getPreferredApiPort(projectId, resolved.merged.apiPort)}`
         : undefined,
     ),
     cwd: resolved.dir,

@@ -16,6 +16,7 @@ import {
   writeResolvedProjectPorts,
 } from '../../utils/projects';
 import { upsertEnvKeys } from '../../utils/supabase-config/upsert-env-keys';
+import { writeHubPortToEnv } from '../../utils/projects/write-hub-port-to-env';
 import type { HubProjectRepoRole, MergedProjectConfig } from '../projects/types';
 import { waitForExpressHealth } from '../../utils/projects/wait-for-project-ready';
 import {
@@ -71,13 +72,26 @@ const completeEmbeddedJob = async (
         updatedAt: new Date().toISOString(),
       });
 
-      const ok = await waitForExpressHealth(
+      const health = await waitForExpressHealth(
         merged.apiPort,
         merged.healthPath,
         180,
         merged.expressDir,
       );
-      if (!ok) {
+      if (health.state === 'wrong_port') {
+        writeJobFile({
+          jobId,
+          projectId,
+          status: 'failed',
+          message:
+            `API started on :${health.port}, but Luckee Hub assigned :${merged.apiPort}. ` +
+            'Its code picks its own port; make it use the PORT Hub sets.',
+          sessions,
+          updatedAt: new Date().toISOString(),
+        });
+        return;
+      }
+      if (health.state === 'timeout') {
         writeJobFile({
           jobId,
           projectId,
@@ -359,6 +373,8 @@ export const processRunEmbedded = async (
   }
 
   if (needsExpressWait) {
+    // Hub owns ports (ADR 039): the repo's .env must agree with the port Hub exports.
+    writeHubPortToEnv(runMerged.expressDir!, runMerged.apiPort);
     try {
       const session = spawnProjectPty({
         projectId,

@@ -5,6 +5,7 @@ import {
   resolveProjectForHub,
 } from '../../utils/projects';
 import { getHubRoot } from '../../utils/projects/get-hub-root';
+import { writeHubPortToEnv } from '../../utils/projects/write-hub-port-to-env';
 import {
   buildStorageExpressPtyCommand,
   spawnProjectPty,
@@ -62,6 +63,8 @@ export const processRunStorageExpress = async (
   });
 
   clearSuppressedStorageExpressRole(canonicalProjectId);
+  // Hub owns ports (ADR 039): the repo's .env must agree with the port Hub exports.
+  writeHubPortToEnv(merged.storageExpressDir, storagePort);
 
   const session = spawnProjectPty({
     projectId: canonicalProjectId,
