@@ -17,6 +17,7 @@ Code Control already exposes `getAllSoftwareSystems` and `getAllSoftwareSystemRe
 - **`loadProjectCatalog()`** (`src/utils/projects/load-project-catalog.ts`) calls Code Control on every `GET /api/projects` and caches a snapshot in `data/project-catalog.cache.json`. If the studio gateway is down, the list still returns **200** from the cache or from **`hub.local.json`** checkout paths (so you can **Play** `on-device-dispatcher` first), with `catalogWarning` on the response. **500** only when there is no cache and no local paths.
 - Hub **project id** is the kebab slug of the system name (same ids as favorites and `data/ui-preferences.json`). The Code Control uuid is stored on `codeControl.softwareSystemId`. Lookups accept either id.
 - The projects page lists only ids in **`data/hub-catalog-ids.json`** (the curated Luckee Hub list). Other active Code Control systems are not shown.
+- **Add from Code Control** (hub web projects header) is how a system joins that list: `GET /api/code-control/software-systems` lists every active system with `inHub` / `setUpOnMachine`; `POST /api/code-control/software-systems/:id/add` appends its kebab id to `hub-catalog-ids.json` (idempotent; a system already matched by `matchHubCatalogSystem` returns its existing id). It copies no Code Control data — the catalog stays live.
 - Inactive systems are omitted. Unsupported repo roles are skipped; warnings are attached to the project card.
 - Entry shape is built in **`buildCatalogEntry()`** (repos, health paths, data plane, local-database hints from checkout conventions in ADR 011). Code Control `dispatcher_*` port columns are **ignored**.
 
@@ -42,9 +43,9 @@ Per-project optional fields that Code Control does not store:
 ### Removed
 
 - Committed `projects.registry.json` as catalog
-- `POST /api/code-control/software-systems/:id/import` and **Add from Code Control** import/refresh in the hub web UI
+- `POST /api/code-control/software-systems/:id/import` (copying systems into a registry) and the **Refresh** action
 
-`GET /api/code-control/software-systems` remains optional (setup status / tooling); the projects list uses **`GET /api/projects`** only.
+The projects list uses **`GET /api/projects`** only; the Code Control routes serve the Add modal.
 
 ## Related
 

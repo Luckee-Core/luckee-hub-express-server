@@ -24,14 +24,15 @@ x-dispatcher-gate-secret: {DISPATCHER_GATE_SECRET}
 - Operations used: `getAllSoftwareSystems`, `getAllSoftwareSystemRepos`, `getSoftwareSystemById`, `getSoftwareSystemReposBySoftwareSystemId`.
 - Client: `src/utils/code-control/`. Service: `src/services/code-control-catalog/`.
 
-### Optional endpoint
+### Endpoints
 
-- `GET /api/code-control/software-systems` — systems with repo roles and whether local setup paths exist (`hubProjectId`).
+- `GET /api/code-control/software-systems` — every active system with repo roles, `hubProjectId`, `inHub`, `setUpOnMachine`.
+- `POST /api/code-control/software-systems/:id/add` — add the system's id to `data/hub-catalog-ids.json` (see 038).
 
 ### Superseded (do not reintroduce)
 
 - Committed `projects.registry.json` as catalog
-- `POST .../import` and hub web import/refresh flows
+- `POST .../import` (registry copy) and the hub web Refresh flow — the Add button now only appends to the curated id list
 - Assigning hub ports from registry defaults or Code Control `dispatcher_*` columns at catalog time — use **Play** port leases in [038](./038-code-control-catalog-and-play-ports.md)
 
 ## Related

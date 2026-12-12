@@ -12,7 +12,7 @@ const readParams = (req: Request): { projectId: string; repoName: string } => {
  * POST /api/launcher/projects/:id/repos/:repoName/run — start a console, dispatcher,
  * dispatcher-web or mobile repo in a hub terminal.
  */
-export const runRepoDevServerHandler = (req: Request, res: Response): void => {
+export const runRepoDevServerHandler = async (req: Request, res: Response): Promise<void> => {
   const { projectId, repoName } = readParams(req);
   console.log('📥 [launcher.runRepoDevServerHandler] Request received', { projectId, repoName });
   if (!projectId || !repoName) {
@@ -20,7 +20,7 @@ export const runRepoDevServerHandler = (req: Request, res: Response): void => {
     return;
   }
   try {
-    const result = processRunRepoDevServer(projectId, repoName);
+    const result = await processRunRepoDevServer(projectId, repoName);
     if ('error' in result) {
       console.log('📤 [launcher.runRepoDevServerHandler] Sending response', { statusCode: result.status });
       res.status(result.status).json({ success: false, error: result.error });

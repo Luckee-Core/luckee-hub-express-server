@@ -34,5 +34,6 @@
   "conventions-manager",
   "code-review-agents",
   "on-device-express-dispatcher",
-  "twitter-x-manager"
+  "twitter-x-manager",
+  "status-update-manager"
 ]

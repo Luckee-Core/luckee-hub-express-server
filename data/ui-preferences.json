@@ -9,7 +9,8 @@
     "my-vercel-analytics",
     "on-device-dispatcher",
     "on-device-express-dispatcher",
-    "speech-therapy-tracker"
+    "speech-therapy-tracker",
+    "twitter-x-manager"
   ],
   "projectSectionOverrides": {
     "qr-code-generator": "active",

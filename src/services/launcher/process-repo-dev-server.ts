@@ -31,14 +31,14 @@ type ResolvedRepo = {
   repo: ProjectRegistryRepoEntry;
   dir: string;
   port: number;
-  merged: NonNullable<NonNullable<ReturnType<typeof resolveProjectContext>>['merged']>;
+  merged: NonNullable<NonNullable<Awaited<ReturnType<typeof resolveProjectContext>>>['merged']>;
 };
 
-const resolveRepo = (
+const resolveRepo = async (
   projectId: string,
   repoName: string,
-): ResolvedRepo | { error: string; status: 400 } => {
-  const ctx = resolveProjectContext(projectId, getHubRoot());
+): Promise<ResolvedRepo | { error: string; status: 400 }> => {
+  const ctx = await resolveProjectContext(projectId, getHubRoot());
   if (!ctx?.merged) {
     return { error: 'Project not found or not set up', status: 400 };
   }
@@ -91,12 +91,12 @@ const repoSessions = (projectId: string, repoName: string) =>
  * Start one console / dispatcher / dispatcher-web / mobile repo's `npm run dev` in a hub terminal.
  * Next.js repos (console, dispatcher-web) open in Chrome once they answer.
  */
-export const processRunRepoDevServer = (
+export const processRunRepoDevServer = async (
   projectId: string,
   repoName: string,
-): { sessions: TerminalSessionInfo[] } | { error: string; status: 400 } => {
+): Promise<{ sessions: TerminalSessionInfo[] } | { error: string; status: 400 }> => {
   console.log('🚀 [launcher.processRunRepoDevServer] Starting repo', { projectId, repoName });
-  const resolved = resolveRepo(projectId, repoName);
+  const resolved = await resolveRepo(projectId, repoName);
   if ('error' in resolved) {
     return resolved;
   }
@@ -146,7 +146,7 @@ export const processCloseRepoDevServer = async (
   repoName: string,
 ): Promise<{ message: string } | { error: string; status: 400 }> => {
   console.log('🚀 [launcher.processCloseRepoDevServer] Stopping repo', { projectId, repoName });
-  const resolved = resolveRepo(projectId, repoName);
+  const resolved = await resolveRepo(projectId, repoName);
   if ('error' in resolved) {
     return resolved;
   }

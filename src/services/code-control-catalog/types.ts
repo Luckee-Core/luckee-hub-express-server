@@ -26,6 +26,17 @@ export type CodeControlCatalogItem = {
   isActive: boolean;
   repoCount: number;
   repoRoles: string[];
-  /** Hub project id when local setup paths exist for this system. */
-  hubProjectId: string | null;
+  /** Hub project id: the curated id when already in the hub, else the kebab slug it would get. */
+  hubProjectId: string;
+  /** Listed in data/hub-catalog-ids.json (shown on the projects page). */
+  inHub: boolean;
+  /** Local checkout paths exist in hub.local.json. */
+  setUpOnMachine: boolean;
 };
+
+/** Outcome of POST /api/code-control/software-systems/:id/add. */
+export type AddCodeControlSystemResult =
+  | { kind: 'added'; hubProjectId: string }
+  | { kind: 'already_in_hub'; hubProjectId: string }
+  | { kind: 'not_found' }
+  | { kind: 'invalid'; error: string };
