@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { parseEnvExample } from '../../utils/express-env/parse-env-example';
+import { readEnvKey } from '../../utils/supabase-config/upsert-env-keys';
 import type { SetupStageContext } from '../../utils/setup-stages';
 import type { EnvStageRepoPlan, EnvStageRole } from './types';
 
@@ -46,12 +47,40 @@ const loopbackMainGatewayUrl = (): string | undefined => {
   }
 };
 
+/**
+ * Studio-gateway data plane for the API of a dispatcher project (ADR 040). Storage credentials exist only
+ * when the project dispatcher spawns the API, so an API the hub runs itself must read storage through the
+ * main gateway. Skipped when the API's mode is already set to something else (e.g. `direct`, chosen on the
+ * Environment tab). DISPATCHER_GATE_SECRET here is the main gateway's gate secret (the hub's own value),
+ * not a secret issued at spawn.
+ */
+const gatewayDataPlaneWiring = (ctx: SetupStageContext, expressDir: string | undefined): Record<string, string> => {
+  const dataPlane = ctx.entry.dataPlane;
+  const option = dataPlane?.options.find((candidate) => candidate.id === 'gateway');
+  const url = loopbackMainGatewayUrl();
+  const gateSecret = process.env.DISPATCHER_GATE_SECRET?.trim();
+  if (!dataPlane || !option || !expressDir || !url || !gateSecret) return {};
+  if (!ctx.entry.repos.some((repo) => repo.role === 'dispatcher')) return {};
+  const current = readEnvKey(expressDir, dataPlane.modeKey)?.trim();
+  if (current && current !== option.value) return {};
+  const values: Record<string, string> = {
+    MAIN_GATEWAY_URL: url,
+    MAIN_GATEWAY_PROJECT_ID: ctx.projectId,
+    DISPATCHER_GATE_SECRET: gateSecret,
+  };
+  return {
+    [dataPlane.modeKey]: option.value,
+    ...Object.fromEntries(option.keys.flatMap((key) => (values[key] ? [[key, values[key]]] : []))),
+  };
+};
+
 const pick = (declared: Set<string>, values: Record<string, string | undefined>): Record<string, string> =>
   Object.fromEntries(Object.entries(values).filter((entry): entry is [string, string] => Boolean(entry[1]) && declared.has(entry[0])));
 
 /**
  * What the env stage owns per repo (ADR 040): hub wiring keys, the same way the hub owns PORT (ADR 039).
- * Only keys the repo declares in `.env.example` are written. Secrets are never written.
+ * Only keys the repo declares in `.env.example` are written, plus the API's studio-gateway data plane for
+ * dispatcher projects. Secrets issued at spawn are never written.
  */
 export const buildEnvStagePlan = (ctx: SetupStageContext): EnvStageRepoPlan[] => {
   const dispatcherDir = ctx.dirFor('dispatcher');
@@ -82,7 +111,7 @@ export const buildEnvStagePlan = (ctx: SetupStageContext): EnvStageRepoPlan[] =>
         role,
         repoName: repo.repoName,
         dir,
-        wiring: pick(declared, values[role]),
+        wiring: { ...pick(declared, values[role]), ...(role === 'express' ? gatewayDataPlaneWiring(ctx, dir) : {}) },
         managedElsewhere: [...RUNTIME_SECRET_KEYS, ...credentialKeys, 'PORT', 'DATABASE_URL'],
       },
     ];
