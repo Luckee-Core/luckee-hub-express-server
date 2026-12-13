@@ -35,5 +35,6 @@
   "code-review-agents",
   "on-device-express-dispatcher",
   "twitter-x-manager",
-  "status-update-manager"
+  "status-update-manager",
+  "my-bookkeeping-agent-console"
 ]
