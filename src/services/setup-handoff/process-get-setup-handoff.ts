@@ -42,12 +42,14 @@ export const processGetSetupHandoff = async (ctx: SetupStageContext): Promise<Se
 
   const base = baseUrl ?? 'http://<studio>:3010';
   const header = '-H "x-dispatcher-gate-secret: $DISPATCHER_GATE_SECRET"';
-  const firstGet = endpoints.find((endpoint) => endpoint.method === 'GET' && !endpoint.path.includes(':'));
-  const firstPost = endpoints.find((endpoint) => endpoint.method === 'POST' && !endpoint.path.includes(':') && !endpoint.path.includes('/storage/'));
-  const sampleCurls = [
-    firstGet ? `curl -sS ${header} ${base}${firstGet.path}` : null,
-    firstPost ? `curl -sS -X POST ${header} -H 'content-type: application/json' ${base}${firstPost.path} -d '{}'` : null,
-  ].filter((value): value is string => Boolean(value));
+  // Read-only samples only: a copied POST could create rows.
+  const storageHealth = endpoints.find((endpoint) => endpoint.method === 'GET' && endpoint.path.endsWith('/api/storage/health'));
+  const apiRead = endpoints.find(
+    (endpoint) => endpoint.method === 'GET' && !endpoint.path.includes('/api/storage/') && !endpoint.path.includes(':'),
+  );
+  const sampleCurls = [storageHealth, apiRead]
+    .filter((endpoint): endpoint is NonNullable<typeof endpoint> => Boolean(endpoint))
+    .map((endpoint) => `curl -sS ${header} ${base}${endpoint.path}`);
 
   return {
     projectId: p,
