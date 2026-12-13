@@ -21,7 +21,8 @@ const skip = (detail: string) => ({ status: 'skipped' as const, detail });
 
 /**
  * The verify checks, in order (ADR 040). Every call goes through the main gateway, the way the laptop
- * will call: gateway health, registration, storage health and meta, the exposed catalog, API health.
+ * will call: gateway health, registration, storage health and meta, the exposed catalog, and one
+ * read-only API endpoint from that catalog.
  * Read-only apart from the lazy starts the gateway does on the first request.
  */
 export const buildVerifyChecks = (ctx: SetupStageContext): VerifyCheckDefinition[] => {
@@ -98,12 +99,19 @@ export const buildVerifyChecks = (ctx: SetupStageContext): VerifyCheckDefinition
       label: 'API answers through the gateway',
       run: async () => {
         if (!viaGateway || !has('express')) return skip('No dispatcher or API repo');
-        const response = await fetchMainGateway(`/${p}/api/health`, { auth: 'gate', timeoutMs: COLD_START_TIMEOUT_MS });
-        if (response.ok) return pass(`GET /${p}/api/health`);
-        if (response.status === 404) {
-          return { status: 'warn' as const, detail: 'GET /api/health is not exposed: add the API health row (storage ADR 012)' };
-        }
-        return fail(response.error ?? `HTTP ${response.status}`);
+        // The API exposes only its own routes (e.g. /api/data/...), so call its first read-only list
+        // endpoint. A health row outside the service prefix would break the project's whole catalog.
+        const catalog = await fetchExposedCatalog();
+        const target = (catalog.data?.endpoints ?? []).find(
+          (endpoint) =>
+            endpoint.projectId === p &&
+            endpoint.method === 'GET' &&
+            !endpoint.serviceId.endsWith('-storage') &&
+            !endpoint.path.includes(':'),
+        );
+        if (!target) return { status: 'warn' as const, detail: 'No read-only API endpoint exposed to call' };
+        const response = await fetchMainGateway(target.path, { auth: 'gate', timeoutMs: COLD_START_TIMEOUT_MS });
+        return response.ok ? pass(`GET ${target.path}`) : fail(`GET ${target.path}: ${response.error ?? `HTTP ${response.status}`}`);
       },
     },
   ];
