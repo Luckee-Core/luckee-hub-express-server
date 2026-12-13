@@ -57,7 +57,7 @@ Jobs are launcher jobs polled with `GET /api/launcher/jobs/:jobId`. Ids are `set
   2. registration;
   3. `GET /{p}/api/storage/health` and `/meta` (tables and row counts);
   4. the exposed catalog (one config reload if the project is missing);
-  5. `GET /{p}/api/health`.
+  5. the first exposed read-only `GET` of the API service (e.g. `/{p}/api/data/...`). Projects don't expose `/api/health`, because exposed rows must sit under the service's dispatcher path prefix; one row outside it drops the project's whole catalog.
 
   Every check runs; the stage fails naming the first failure. The result is saved in `data/setup-verify/{projectId}.json`, which the probe reads.
 - **`handoff`:** reads the gateway's `access` (public base URL, allowed client IPs) and exposed catalog. It warns about a loopback base URL, the IP allowlist and a missing verify. It never returns secret values. Try only accepts paths the project exposes.
