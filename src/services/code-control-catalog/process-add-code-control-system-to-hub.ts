@@ -26,11 +26,13 @@ export const processAddCodeControlSystemToHub = async (
   }
 
   const hubRoot = getHubRoot();
-  const repos = await invokeCodeControlOperation<CodeControlSoftwareSystemRepo[]>(
-    'getSoftwareSystemReposBySoftwareSystemId',
-    [softwareSystemId],
-  );
-  const existing = findHubIdsBySystemId(readHubCatalogIds(hubRoot), [system], repos).get(system.id);
+  // Match against every system, as the list does: with only this one, a hub id it merely shares a repo
+  // prefix with ("my-bookkeeping-agent" for "my-bookkeeping-agent-console-*") would claim it.
+  const [systems, repos] = await Promise.all([
+    invokeCodeControlOperation<CodeControlSoftwareSystem[]>('getAllSoftwareSystems'),
+    invokeCodeControlOperation<CodeControlSoftwareSystemRepo[]>('getAllSoftwareSystemRepos'),
+  ]);
+  const existing = findHubIdsBySystemId(readHubCatalogIds(hubRoot), systems, repos).get(system.id);
   if (existing) {
     return { kind: 'already_in_hub', hubProjectId: existing };
   }

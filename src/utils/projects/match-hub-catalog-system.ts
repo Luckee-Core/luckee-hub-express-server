@@ -32,9 +32,12 @@ export const matchHubCatalogSystem = (
       (repo) => hubId === 'on-device-dispatcher' || repo.name !== SHARED_GATEWAY_REPO,
     );
     const slug = toHubProjectId(system.name);
-    const prefixHits = ownRepos.filter(
-      (repo) => repo.name === hubId || repo.name.startsWith(`${hubId}-`),
-    ).length;
+    // A system whose own id extends this one ("my-bookkeeping-agent-console" for "my-bookkeeping-agent")
+    // is a separate project: its repos share the prefix but must not count as this project's.
+    const isLongerSibling = slug !== hubId && slug.startsWith(`${hubId}-`);
+    const prefixHits = isLongerSibling
+      ? 0
+      : ownRepos.filter((repo) => repo.name === hubId || repo.name.startsWith(`${hubId}-`)).length;
 
     let score = 0;
     if (slug === hubId && ownRepos.length > 0) {
