@@ -113,6 +113,10 @@ Cleanup removes the current project consumer and stops Postgres when idle (same 
 - Supabase provisioning
 - SQLite
 
+## Storage projects (ADR 040)
+
+For projects with a storage repo (`envRepo: 'storage-express'`), Setup's `database` stage owns the database: it runs the storage repo's tracked migrations (`npm run db:apply-migrations`, with `--status --json` as the probe) instead of the table-name heuristic above. This service stays for `envRepo: 'express'` projects.
+
 ## Related
 
 - [010 – Projects catalog](./010-projects-catalog-and-rename.md)

@@ -33,7 +33,7 @@ Per-project optional fields that Code Control does not store:
 
 ### Port allocation at Play
 
-- **`processAllocatePorts()`** runs once per Play (and storage-only start) before any process binds, while Run/Setup exclusivity holds.
+- **`processAllocatePorts()`** runs once per Play (and storage-only start) before any process binds, while Run/Setup exclusivity holds (enforced for Setup by `findActiveProjectJob`, ADR 040).
 - Reserved ports: **3000**, **3001**, and **3010** when `MAIN_GATEWAY_URL` is loopback (this studio). **on-device-dispatcher** is the process on 3010, so Play assigns 3010 to that project. Minimum lease for every other project is **3002**.
 - One `lsof` snapshot; reuse `hub.local.json` leases when still free; otherwise take the lowest free port ≥ 3002.
 - Persist leases to `hub.local.json`; spawn with `PORT` from the lease (`mergeProjectConfig` does not prefer repo `.env` over the lease).

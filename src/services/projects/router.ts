@@ -4,6 +4,8 @@ import { createLocalDatabaseRouter } from '../local-database';
 import { createSupabaseConfigRouter } from '../supabase-config';
 import { createProjectEnvRouter } from '../project-env';
 import { createProjectOverviewRouter } from '../project-overview';
+import { createProjectSetupRouter } from '../project-setup';
+import { createSetupHandoffRouter } from '../setup-handoff';
 import { getHubConfigHandler } from './routes/get-hub-config-handler';
 import { listProjectsHandler } from './routes/list-projects-handler';
 import { getProjectRuntimeHandler } from './routes/get-project-runtime-handler';
@@ -27,6 +29,8 @@ export const createProjectsRouter = (): Router => {
   router.use('/:id/local-database', createLocalDatabaseRouter());
   router.use('/:id/supabase', createSupabaseConfigRouter());
   router.use('/:id/overview', createProjectOverviewRouter());
+  router.use('/:id/setup-stages', createProjectSetupRouter());
+  router.use('/:id/setup-handoff', createSetupHandoffRouter());
   router.use('/:id', createProjectEnvRouter());
   return router;
 };

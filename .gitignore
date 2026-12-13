@@ -38,3 +38,6 @@ Thumbs.db
 
 # Activity monitor history (ADR 037)
 data/activity/
+
+# Setup stages: last verify result per project (ADR 040)
+data/setup-verify/

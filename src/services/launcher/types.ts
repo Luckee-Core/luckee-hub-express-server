@@ -9,6 +9,8 @@ export type SetupJobStep = {
   label: string;
   status: SetupJobStepStatus;
   message?: string;
+  /** Setup stage the step belongs to (ADR 040): repos, database, env, gateway, verify. */
+  stageId?: string;
 };
 
 export type LauncherJobSession = {
@@ -26,6 +28,7 @@ export type LauncherJob = {
   webUrl?: string;
   sessions?: LauncherJobSession[];
   steps?: SetupJobStep[];
+  logTail?: string;
   updatedAt: string;
 };
 

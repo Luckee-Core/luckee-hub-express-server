@@ -81,6 +81,10 @@ Each setup job includes structured `steps[]` (clone + install per registry repo)
 
 Shell commands for install use `runNvmShellCommand` which drains stdout/stderr to avoid pipe deadlocks during `npm install`. Each line is written to the hub server console and `/tmp/luckee-hub/logs/<jobId>.log`. The job file keeps a `logTail` so the setup modal can show the same output.
 
+## Update (ADR 040)
+
+This clone + install flow is now the `repos` stage (`src/services/setup-repos/`). `POST /api/launcher/projects/:id/setup` runs every setup stage: repos, database, env, gateway, verify. See [040 – Setup stages](./040-setup-stages.md).
+
 ## Related
 
 - [008 – Local launcher service](./008-local-launcher-service.md)

@@ -34,6 +34,7 @@ ADRs for **luckee-hub-express-server** (forked from express-server-template).
 37. [037 – Activity monitor](./037-activity-monitor.md) — Per-request operations with timed steps and event-loop freeze detection; no synchronous shell work on request paths.
 38. [038 – Code Control catalog and Play port leases](./038-code-control-catalog-and-play-ports.md) — Live catalog from Code Control; port leases in `hub.local.json` at Play.
 39. [039 – Hub owns ports](./039-hub-owns-ports.md) — Hub writes its assigned PORT into the repo's `.env` before start; a repo never picks its own port; wrong-port starts fail fast.
+40. [040 – Setup stages](./040-setup-stages.md) — Setup runs repos → database → env → gateway → verify as independent, idempotent stages (`src/services/setup-*`), then a laptop handoff; registers projects through the main gateway API.
 
 ## How to use
 

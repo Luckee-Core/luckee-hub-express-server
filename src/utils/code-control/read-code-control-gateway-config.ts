@@ -1,3 +1,5 @@
+import { readMainGatewayConfig } from '../main-gateway/read-main-gateway-config';
+
 export type CodeControlGatewayConfig = {
   gatewayUrl: string;
   gatewayProjectId: string;
@@ -9,14 +11,14 @@ export type CodeControlGatewayConfig = {
  * (`MAIN_GATEWAY_URL`, `DISPATCHER_GATE_SECRET`, optional `CODE_CONTROL_GATEWAY_PROJECT_ID`).
  */
 export const readCodeControlGatewayConfig = (): CodeControlGatewayConfig | { error: string } => {
-  const rawUrl = process.env.MAIN_GATEWAY_URL?.trim();
-  const gateSecret = process.env.DISPATCHER_GATE_SECRET?.trim();
-  const missing = [!rawUrl && 'MAIN_GATEWAY_URL', !gateSecret && 'DISPATCHER_GATE_SECRET'].filter(Boolean);
-  if (!rawUrl || !gateSecret) {
+  const config = readMainGatewayConfig();
+  const gateSecret = 'error' in config ? null : config.gateSecret;
+  if ('error' in config || !gateSecret) {
+    const missing = ['error' in config && 'MAIN_GATEWAY_URL', !gateSecret && 'DISPATCHER_GATE_SECRET'].filter(Boolean);
     return { error: `Set ${missing.join(' and ')} in luckee-hub-express-server/.env to reach Code Control` };
   }
   return {
-    gatewayUrl: rawUrl.replace(/\/+$/, ''),
+    gatewayUrl: config.gatewayUrl,
     gatewayProjectId: process.env.CODE_CONTROL_GATEWAY_PROJECT_ID?.trim() || 'code-control',
     gateSecret,
   };

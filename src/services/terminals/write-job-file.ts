@@ -20,6 +20,8 @@ export type SetupJobStep = {
   label: string;
   status: SetupJobStepStatus;
   message?: string;
+  /** Setup stage the step belongs to (ADR 040): repos, database, env, gateway, verify. */
+  stageId?: string;
 };
 
 export type LauncherJobFile = {
