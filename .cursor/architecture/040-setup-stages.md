@@ -49,6 +49,7 @@ Jobs are launcher jobs polled with `GET /api/launcher/jobs/:jobId`. Ids are `set
   - storage: `STORAGE_SERVICE_NAME`, `STORAGE_BIND_HOST`;
   - dispatcher: `MAIN_GATEWAY_URL` (loopback, the hub's gateway port), `MAIN_GATEWAY_PROJECT_ID`, `DISPATCHER_SPAWN_ROOTS` (the project folder), `DISPATCHER_BIND_HOST`;
   - API: `EXPRESS_GATEWAY_URL`, `EXPRESS_GATEWAY_GATE_SECRET` from the hub `.env`.
+  - API of a dispatcher project: the **Studio gateway** data plane: `CANONICAL_DATA_ACCESS_MODE=gateway`, `MAIN_GATEWAY_URL` (loopback), `MAIN_GATEWAY_PROJECT_ID`, and `DISPATCHER_GATE_SECRET` (the main gateway's gate secret from the hub `.env`). Storage credentials exist only when the project dispatcher spawns the API (dispatcher ADR 011), so an API started by hub Run reads storage through `:3010`. The dispatcher's own spawn still forces `direct`. Skipped when the API's mode is already set to something else, such as `direct` chosen on the Environment tab.
 
   It never writes secrets issued at spawn (gateway ADR 015). Empty keys it cannot fill are reported as warnings.
 - **`gateway`:** `PUT /api/dispatcher/project-registrations/:id` with facts only (name, description, dispatcher and dispatcher-web folders, repo hint). The gateway derives the rows. It skips a project already registered, and never re-registers one that reports drift (an older shape, such as a custom prefix or `.env` secrets).
