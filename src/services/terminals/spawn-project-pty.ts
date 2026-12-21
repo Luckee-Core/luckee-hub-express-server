@@ -156,6 +156,8 @@ export const buildRunningStatusPtyCommand = (
   port: number,
   orphan = false,
   logPath?: string,
+  /** For an orphan with no log: why the hub did not restart it, or undefined when it is restarting it. */
+  noRestartReason?: string,
 ): string => {
   if (orphan && logPath) {
     const escaped = shellEscape(logPath);
@@ -165,10 +167,19 @@ export const buildRunningStatusPtyCommand = (
       `exec tail -n 80 -F '${escaped}'`
     );
   }
+  if (orphan && !noRestartReason) {
+    return (
+      `echo '>>> ${label} — running on :${port}' && ` +
+      `echo 'This server was started before dev logs were saved.' && ` +
+      `echo 'The hub is restarting it now so its output is logged; this tab will be replaced.' && ` +
+      `exec tail -f /dev/null`
+    );
+  }
   if (orphan) {
     return (
       `echo '>>> ${label} — running on :${port}' && ` +
       `echo 'This server was started before dev logs were saved, so this tab has no output.' && ` +
+      `echo '${shellEscape(`The hub did not restart it: ${noRestartReason}.`)}' && ` +
       `echo 'Press Run once. After that, a hub reload tails the log.' && ` +
       `exec tail -f /dev/null`
     );

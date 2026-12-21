@@ -13,6 +13,12 @@ import { snapshotPortOwnedBy } from '../../utils/projects/listener-snapshot';
 import { findOwnedNextWebUrlAsync } from '../../utils/projects/probe-project-live-async';
 import { hasProjectRole, isRoleSuppressed } from './session-registry';
 import { buildRunningStatusPtyCommand, projectDevLogPath, spawnProjectPty } from './spawn-project-pty';
+import {
+  canQueueUnloggedRestart,
+  checkUnloggedServerRestart,
+  queueUnloggedServerRestart,
+  type UnloggedServer,
+} from './process-auto-restart-unlogged-server';
 import type { TerminalSessionInfo } from './types';
 
 type EnsureProjectTerminalSessionsInput = {
@@ -46,6 +52,36 @@ export const ensureProjectTerminalSessions = async (
     return fs.existsSync(logPath) ? logPath : undefined;
   };
 
+  /**
+   * Status tab command for a running server. An orphan with no dev log gets restarted through
+   * Run (after a safety check) so its output is saved; `restart` is set when one should be queued.
+   */
+  const statusTab = async (
+    role: UnloggedServer['role'],
+    label: string,
+    port: number,
+    ownerDir: string,
+  ): Promise<{ command: string; restart?: UnloggedServer }> => {
+    const logPath = reattachLog(role);
+    if (!orphan || logPath) {
+      return { command: buildRunningStatusPtyCommand(label, port, orphan, logPath) };
+    }
+    const server: UnloggedServer = { projectId: input.entry.id, role, port, ownerDir };
+    let reason: string | undefined;
+    if (!canQueueUnloggedRestart(server)) {
+      reason = process.env.HUB_AUTO_RESTART_UNLOGGED === '0'
+        ? 'auto-restart is turned off (HUB_AUTO_RESTART_UNLOGGED=0)'
+        : 'one restart was already tried since the hub started; see the hub log';
+    } else {
+      const verdict = await checkUnloggedServerRestart(server);
+      if (!verdict.safe) reason = verdict.reason;
+    }
+    return {
+      command: buildRunningStatusPtyCommand(label, port, orphan, undefined, reason),
+      restart: reason ? undefined : server,
+    };
+  };
+
   if (projectHasExpressRepo(input.entry) && merged.expressDir) {
     const expressHealthy = snapshotPortOwnedBy(input.snapshot, merged.apiPort, merged.expressDir);
     if (
@@ -53,22 +89,19 @@ export const ensureProjectTerminalSessions = async (
       !hasProjectRole(input.entry.id, 'express') &&
       !isRoleSuppressed(input.entry.id, 'express')
     ) {
+      const tab = await statusTab('express', `${input.entry.name} API`, merged.apiPort, merged.expressDir);
       spawned.push(
         spawnProjectPty({
           projectId: input.entry.id,
           role: 'express',
           label: `${input.entry.name} API`,
-          command: buildRunningStatusPtyCommand(
-            `${input.entry.name} API`,
-            merged.apiPort,
-            orphan,
-            reattachLog('express'),
-          ),
+          command: tab.command,
           cwd: merged.expressDir,
           port: merged.apiPort,
           kind: 'status',
         }),
       );
+      if (tab.restart) queueUnloggedServerRestart(tab.restart);
     }
   }
 
@@ -81,22 +114,24 @@ export const ensureProjectTerminalSessions = async (
       !hasProjectRole(input.entry.id, 'storage-express') &&
       !isRoleSuppressed(input.entry.id, 'storage-express')
     ) {
+      const tab = await statusTab(
+        'storage-express',
+        `${input.entry.name} Storage`,
+        storagePort,
+        merged.storageExpressDir,
+      );
       spawned.push(
         spawnProjectPty({
           projectId: input.entry.id,
           role: 'storage-express',
           label: `${input.entry.name} Storage`,
-          command: buildRunningStatusPtyCommand(
-            `${input.entry.name} Storage`,
-            storagePort,
-            orphan,
-            reattachLog('storage-express'),
-          ),
+          command: tab.command,
           cwd: merged.storageExpressDir,
           port: storagePort,
           kind: 'status',
         }),
       );
+      if (tab.restart) queueUnloggedServerRestart(tab.restart);
     }
   }
 
@@ -104,22 +139,19 @@ export const ensureProjectTerminalSessions = async (
     const webUrl = await findOwnedNextWebUrlAsync(input.snapshot, merged.webDir);
     if (webUrl && !hasProjectRole(input.entry.id, 'web') && !isRoleSuppressed(input.entry.id, 'web')) {
       const port = Number(new URL(webUrl).port) || merged.webPortStart;
+      const tab = await statusTab('web', `${input.entry.name} Web`, port, merged.webDir);
       spawned.push(
         spawnProjectPty({
           projectId: input.entry.id,
           role: 'web',
           label: `${input.entry.name} Web`,
-          command: buildRunningStatusPtyCommand(
-            `${input.entry.name} Web`,
-            port,
-            orphan,
-            reattachLog('web'),
-          ),
+          command: tab.command,
           cwd: merged.webDir,
           port,
           kind: 'status',
         }),
       );
+      if (tab.restart) queueUnloggedServerRestart(tab.restart);
     }
   }
 
