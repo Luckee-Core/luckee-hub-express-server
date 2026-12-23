@@ -62,19 +62,12 @@ export const resolveProjectWorkspaceFile = (local: ProjectLocalEntry): string | 
   }
 
   if (matched.length > 1) {
-    const sharedParent =
-      local.webDir && local.expressDir && path.dirname(local.webDir) === path.dirname(local.expressDir)
-        ? path.dirname(local.webDir)
-        : undefined;
-
-    if (sharedParent) {
-      const inSharedParent = matched.filter((candidate) => path.dirname(candidate) === sharedParent);
-      if (inSharedParent.length === 1) {
-        return inSharedParent[0];
-      }
-    }
-
-    return matched[0];
+    // Several projects can share a folder (ADR 041): an exact repo-name match wins, then the longest (most specific) name.
+    const stem = (file: string): string => path.basename(file, '.code-workspace');
+    const repoNames = repoDirs.map((dir) => path.basename(dir));
+    const exact = matched.filter((candidate) => repoNames.includes(stem(candidate)));
+    const pool = exact.length > 0 ? exact : matched;
+    return [...pool].sort((a, b) => stem(b).length - stem(a).length)[0];
   }
 
   return undefined;

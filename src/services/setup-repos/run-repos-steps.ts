@@ -126,33 +126,68 @@ const existingDirectory = (dir: string | undefined): string | undefined =>
 const findManualProjectRoot = (
   luckeeParent: string,
   registry: ProjectRegistryEntry,
+  localConfig: HubLocalConfig,
 ): string | undefined => {
-  const candidates = [registry.id, toHubProjectId(registry.name)];
-  for (const folder of candidates) {
+  const hasRepo = (root: string): boolean => registry.repos.some((repo) => fs.existsSync(path.join(root, repo.repoName)));
+  for (const folder of [registry.id, toHubProjectId(registry.name)]) {
     const root = path.join(luckeeParent, folder);
-    const hasRepo = registry.repos.some((repo) => fs.existsSync(path.join(root, repo.repoName)));
-    if (hasRepo) {
+    if (hasRepo(root)) {
+      return root;
+    }
+  }
+  // Projects can share a folder (ADR 041): look in and beside the folders other projects already use,
+  // then one level down in the parent and in luckee/.
+  const recorded = Object.values(localConfig.projects ?? {}).flatMap((entry) =>
+    [entry.webDir, entry.expressDir, entry.storageExpressDir, entry.dispatcherDir, ...Object.values(entry.repoDirs ?? {})].filter(
+      (dir): dir is string => typeof dir === 'string' && dir.trim().length > 0,
+    ),
+  );
+  const projectFolders = [...new Set(recorded.map((dir) => path.dirname(path.resolve(dir))))];
+  const bases = [...new Set([...projectFolders.map((dir) => path.dirname(dir)), luckeeParent, path.join(luckeeParent, 'luckee')])];
+  const direct = projectFolders.find(hasRepo);
+  if (direct) {
+    return direct;
+  }
+  for (const base of bases) {
+    let names: string[] = [];
+    try {
+      names = fs.readdirSync(base, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !entry.name.startsWith('.')).map((entry) => entry.name).sort();
+    } catch {
+      continue;
+    }
+    const root = names.map((name) => path.join(base, name)).find(hasRepo);
+    if (root) {
       return root;
     }
   }
   return undefined;
 };
 
+/** True when the workspace file already lists every one of these repo folder names. */
+const workspaceListsRepo = (workspaceFile: string, repoNames: string[]): boolean => {
+  try {
+    const text = fs.readFileSync(workspaceFile, 'utf8');
+    return repoNames.length > 0 && repoNames.every((name) => new RegExp(`"path"\\s*:\\s*"(?:[^"]*/)?${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/?"`).test(text));
+  } catch {
+    return false;
+  }
+};
+
 /**
- * Find an existing `.code-workspace` directly inside the project folder.
- * Prefers `{projectId}.code-workspace`, otherwise the only workspace present.
+ * Find this project's `.code-workspace` directly inside the project folder (ADR 041): `{projectId}.code-workspace`,
+ * else one that already lists all of the project's repos. Another project's workspace in a shared folder is never taken.
  */
-const findWorkspaceInProjectRoot = (projectRoot: string, projectId: string): string | undefined => {
+const findWorkspaceInProjectRoot = (projectRoot: string, projectId: string, repoNames: string[]): string | undefined => {
   const preferred = resolveProjectWorkspaceFilePath(projectRoot, projectId);
   if (fs.existsSync(preferred)) {
     return preferred;
   }
   try {
-    const found = fs
+    return fs
       .readdirSync(projectRoot)
       .filter((name) => name.endsWith('.code-workspace'))
-      .map((name) => path.join(projectRoot, name));
-    return found.length === 1 ? found[0] : undefined;
+      .map((name) => path.join(projectRoot, name))
+      .find((file) => workspaceListsRepo(file, repoNames));
   } catch {
     return undefined;
   }
@@ -183,11 +218,11 @@ const resolveSetupPaths = (
     (!!existingWebDir || !!existingExpressDir || !!existingStorageExpressDir);
 
   if (!usingExistingCheckout) {
-    const manualRoot = findManualProjectRoot(luckeeParent, registry);
+    const manualRoot = findManualProjectRoot(luckeeParent, registry, localConfig);
     const projectRoot = manualRoot ?? cloned.projectRoot;
     const inRoot = (dir: string | undefined): string | undefined =>
       dir ? path.join(projectRoot, path.basename(dir)) : undefined;
-    const existingWorkspace = findWorkspaceInProjectRoot(projectRoot, projectId);
+    const existingWorkspace = findWorkspaceInProjectRoot(projectRoot, projectId, registry.repos.map((repo) => repo.repoName));
 
     return {
       luckeeRoot: path.dirname(projectRoot),
@@ -206,7 +241,7 @@ const resolveSetupPaths = (
     webDir ?? expressDir ?? storageExpressDir ?? cloned.projectRoot,
   );
   const existingWorkspace =
-    existingDirectory(existing?.workspaceFile) ?? findWorkspaceInProjectRoot(projectRoot, projectId);
+    existingDirectory(existing?.workspaceFile) ?? findWorkspaceInProjectRoot(projectRoot, projectId, registry.repos.map((repo) => repo.repoName));
 
   return {
     luckeeRoot: path.dirname(projectRoot),

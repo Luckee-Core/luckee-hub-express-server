@@ -35,6 +35,7 @@ ADRs for **luckee-hub-express-server** (forked from express-server-template).
 38. [038 – Code Control catalog and Play port leases](./038-code-control-catalog-and-play-ports.md) — Live catalog from Code Control; port leases in `hub.local.json` at Play.
 39. [039 – Hub owns ports](./039-hub-owns-ports.md) — Hub writes its assigned PORT into the repo's `.env` before start; a repo never picks its own port; wrong-port starts fail fast.
 40. [040 – Setup stages](./040-setup-stages.md) — Setup runs repos → database → env → gateway → verify as independent, idempotent stages (`src/services/setup-*`), then a laptop handoff; registers projects through the main gateway API.
+41. [041 – Setup finds existing checkouts and gives each project its own workspace](./041-setup-finds-existing-checkouts-and-own-workspace.md) — scan sibling folders for checkouts; `{projectId}.code-workspace` unless a workspace already lists all the project's repos.
 
 ## How to use
 
