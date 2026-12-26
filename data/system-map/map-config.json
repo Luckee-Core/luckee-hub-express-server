@@ -15,6 +15,7 @@
     "my-local-postgres",
     "my-ops-tracker",
     "my-vercel-analytics",
+    "reddit-scraper",
     "status-update-manager"
   ],
   "outsideHub": [
