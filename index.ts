@@ -38,7 +38,9 @@ import {
 } from './src/services/terminals';
 import { createSystemMetricsRouter } from './src/services/system-metrics';
 import { createCodeControlCatalogRouter } from './src/services/code-control-catalog';
+import { createSystemMapRouter } from './src/services/system-map';
 app.use('/api/system-metrics', createSystemMetricsRouter());
+app.use('/api/system-map', createSystemMapRouter());
 
 app.use('/api/projects', createProjectsRouter());
 app.use('/api/launcher', createLauncherRouter());

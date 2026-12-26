@@ -20,6 +20,8 @@ import type { ListProjectsData, ProjectLocalEntry, ProjectRegistryEntry } from '
 type ProcessListProjectsOptions = {
   /** When true, curl/lsof each project port (slower). Default false — filesystem checks only. */
   liveProbe?: boolean;
+  /** Read the saved catalog instead of calling Code Control (ADR 042). */
+  preferCachedCatalog?: boolean;
 };
 
 /**
@@ -88,7 +90,9 @@ export const processListProjects = async (
 ): Promise<ListProjectsData> => {
   const liveProbe = options.liveProbe ?? false;
   const hubRoot = path.resolve(__dirname, '../../..');
-  const { entries: registry, catalogWarning } = await loadProjectCatalog(hubRoot);
+  const { entries: registry, catalogWarning } = await loadProjectCatalog(hubRoot, {
+    preferCache: options.preferCachedCatalog,
+  });
   const localConfig = readLocalConfig(hubRoot);
   const githubOrg = localConfig.githubOrg ?? DEFAULT_GITHUB_ORG;
 

@@ -1,0 +1,201 @@
+{
+  "positions": {
+    "luckee-hub": {
+      "x": 15,
+      "y": -116
+    },
+    "coordinator": {
+      "x": 350,
+      "y": -116
+    },
+    "local-scheduler": {
+      "x": 15,
+      "y": 872
+    },
+    "on-device-dispatcher": {
+      "x": 350,
+      "y": 140
+    },
+    "on-device-express-dispatcher": {
+      "x": 350,
+      "y": 582
+    },
+    "api:code-commit-summaries": {
+      "x": 0,
+      "y": 0
+    },
+    "dispatcher:code-commit-summaries": {
+      "x": 670,
+      "y": 0
+    },
+    "storage:code-commit-summaries": {
+      "x": 940,
+      "y": 0
+    },
+    "api:code-control": {
+      "x": 0,
+      "y": 78
+    },
+    "dispatcher:code-control": {
+      "x": 670,
+      "y": 78
+    },
+    "storage:code-control": {
+      "x": 940,
+      "y": 104
+    },
+    "api:conventions-manager": {
+      "x": 0,
+      "y": 156
+    },
+    "dispatcher:conventions-manager": {
+      "x": 670,
+      "y": 156
+    },
+    "storage:conventions-manager": {
+      "x": 940,
+      "y": 156
+    },
+    "api:estimate-and-proposals": {
+      "x": 0,
+      "y": 234
+    },
+    "dispatcher:estimate-and-proposals": {
+      "x": 670,
+      "y": 234
+    },
+    "storage:estimate-and-proposals": {
+      "x": 938.3635339520247,
+      "y": 207.63308646478936
+    },
+    "api:feature-list-manager": {
+      "x": 0,
+      "y": 338
+    },
+    "dispatcher:feature-list-manager": {
+      "x": 670,
+      "y": 338
+    },
+    "storage:feature-list-manager": {
+      "x": 940,
+      "y": 364
+    },
+    "api:make-it-sound-like-me": {
+      "x": 0,
+      "y": 442
+    },
+    "dispatcher:make-it-sound-like-me": {
+      "x": 670,
+      "y": 442
+    },
+    "storage:make-it-sound-like-me": {
+      "x": 940,
+      "y": 413.996620416814
+    },
+    "api:my-business-context": {
+      "x": 0,
+      "y": 520
+    },
+    "dispatcher:my-business-context": {
+      "x": 670,
+      "y": 520
+    },
+    "storage:my-business-context": {
+      "x": 940,
+      "y": 520
+    },
+    "api:my-gmail-manager": {
+      "x": 0,
+      "y": 572
+    },
+    "dispatcher:my-gmail-manager": {
+      "x": 670,
+      "y": 572
+    },
+    "storage:my-gmail-manager": {
+      "x": 940,
+      "y": 572
+    },
+    "api:my-ops-tracker": {
+      "x": 0,
+      "y": 650
+    },
+    "dispatcher:my-ops-tracker": {
+      "x": 670,
+      "y": 650
+    },
+    "storage:my-ops-tracker": {
+      "x": 940,
+      "y": 676
+    },
+    "api:status-update-manager": {
+      "x": 0,
+      "y": 728
+    },
+    "dispatcher:status-update-manager": {
+      "x": 670,
+      "y": 728
+    },
+    "storage:status-update-manager": {
+      "x": 940,
+      "y": 728
+    },
+    "api:code-review-agents": {
+      "x": 0,
+      "y": 780
+    },
+    "dispatcher:code-review-agents": {
+      "x": 670,
+      "y": 780
+    },
+    "storage:code-review-agents": {
+      "x": 940,
+      "y": 780
+    },
+    "api:app-store-manager": {
+      "x": 0,
+      "y": 988
+    },
+    "api:innertube": {
+      "x": 219.0921983460207,
+      "y": 988.6502660126514
+    },
+    "api:mac-manager": {
+      "x": 438.1843966920414,
+      "y": 989.3005320253028
+    },
+    "api:my-local-postgres": {
+      "x": 655.5649372384838,
+      "y": 989.9507980379543
+    },
+    "api:my-vercel-analytics": {
+      "x": 872.9454777849261,
+      "y": 990.6010640506057
+    },
+    "called:code-control": {
+      "x": 940,
+      "y": 52
+    },
+    "called:estimate-and-proposals": {
+      "x": 940,
+      "y": 257.09398143926
+    },
+    "called:feature-list-manager": {
+      "x": 940,
+      "y": 312
+    },
+    "called:make-it-sound-like-me": {
+      "x": 940,
+      "y": 465.09398143926
+    },
+    "called:my-ops-tracker": {
+      "x": 940,
+      "y": 624
+    }
+  },
+  "labels": [],
+  "groups": [],
+  "plannedLinks": [],
+  "lineLabels": {},
+  "structures": []
+}

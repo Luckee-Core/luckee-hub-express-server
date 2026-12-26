@@ -41,3 +41,6 @@ data/activity/
 
 # Setup stages: last verify result per project (ADR 040)
 data/setup-verify/
+
+# System map: endpoints last seen on the gateways (ADR 042)
+data/system-map/last-seen.json

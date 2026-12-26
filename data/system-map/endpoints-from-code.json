@@ -1,0 +1,2117 @@
+{
+  "readFromCodeAt": "2026-12-25",
+  "projects": {
+    "code-commit-summaries": [
+      {
+        "method": "GET",
+        "path": "/api/storage/health",
+        "summary": "Storage liveness (public on storage)",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/meta",
+        "summary": "Table counts (storage secret injected)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/storage/v1/invoke",
+        "summary": "Canonical data-layer invoke (storage secret injected)",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/projects/commits",
+        "summary": "Stored commits for a content project (projectId, since, until query params)",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/projects/commits/recent",
+        "summary": "All stored commits in Postgres (since, until, optional limit query params)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/projects/weekly-coding-summary/delete",
+        "summary": "Delete a weekly coding summary run (JSON body: { \"id\": \"<uuid>\" })",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/projects/portfolio-progress/get",
+        "summary": "One portfolio progress summary by id (id query param)",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/projects/portfolio-progress/latest",
+        "summary": "Latest completed portfolio progress summary (softwareSystemId query param)",
+        "appToApp": false
+      }
+    ],
+    "code-control": [
+      {
+        "method": "GET",
+        "path": "/api/storage/health",
+        "summary": "Code Control storage liveness",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/meta",
+        "summary": "Code Control table counts (storage secret)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/storage/v1/invoke",
+        "summary": "Code Control storage invoke (storage secret)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/conventions/ai-context/snapshots",
+        "summary": "Build or reuse a convention snapshot for one domain and role, and record the consumer's use",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/ticket-builds",
+        "summary": "Create (or return the active) ticket build for an ops ticket and start its code plan",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/ticket-builds/:id",
+        "summary": "Read one ticket build (syncs agents and PRs while building)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/ticket-builds/:id/revise",
+        "summary": "Revise the latest code plan with feedback (new version)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/ticket-builds/:id/start",
+        "summary": "Approve the latest code plan and start one coding agent per included repo",
+        "appToApp": false
+      }
+    ],
+    "conventions-manager": [
+      {
+        "method": "GET",
+        "path": "/api/storage/health",
+        "summary": "Storage liveness",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/meta",
+        "summary": "Table counts (storage secret)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/storage/v1/invoke",
+        "summary": "Storage operation invoke",
+        "appToApp": false
+      }
+    ],
+    "estimate-and-proposals": [
+      {
+        "method": "GET",
+        "path": "/api/storage/health",
+        "summary": "Storage liveness",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/meta",
+        "summary": "Table counts",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/storage/v1/invoke",
+        "summary": "Canonical data invoke",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/estimates/:estimateId/document-payload",
+        "summary": "Estimate template document payload",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/crm/customers",
+        "summary": "CRM customers list (proxies to my-ops via express)",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/crm/projects",
+        "summary": "CRM projects list",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/estimates",
+        "summary": "List estimates",
+        "appToApp": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/estimates",
+        "summary": "Create estimate",
+        "appToApp": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/crm/customer-contacts",
+        "summary": "CRM customer contacts for proposal headers",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/estimate-line-items/:id",
+        "summary": "Update estimate line item (checklist)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/estimate-line-items",
+        "summary": "Add a line item to an estimate version",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/estimates/:id",
+        "summary": "Update estimate status/title/payment",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/estimate-line-items/:id",
+        "summary": "Remove an estimate line item",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/estimates/:id",
+        "summary": "Delete estimate",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/estimate-line-items",
+        "summary": "List estimate line items",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/estimate-versions",
+        "summary": "List versions of an estimate",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/estimate-versions",
+        "summary": "Add a version (optionally copied from another)",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/estimate-versions/:id",
+        "summary": "Update a version (name, free months)",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/estimate-versions/:id",
+        "summary": "Remove a version",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/estimate-versions/:id/line-item-order",
+        "summary": "Reorder the line items of a version",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/estimate-version-notes",
+        "summary": "List notes of a version or of every version of an estimate",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/estimate-version-notes",
+        "summary": "Add a note to a version",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/estimate-version-notes/:id",
+        "summary": "Edit a note",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/estimate-version-notes/:id",
+        "summary": "Remove a note",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/estimate-versions/:id/note-order",
+        "summary": "Reorder the notes of a version",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/estimates/:id",
+        "summary": "Get one estimate",
+        "appToApp": false
+      }
+    ],
+    "feature-list-manager": [
+      {
+        "method": "GET",
+        "path": "/api/storage/health",
+        "summary": "Storage liveness",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/meta",
+        "summary": "Table counts (storage secret)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/storage/v1/invoke",
+        "summary": "Storage operation invoke",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-snapshots/latest",
+        "summary": "Latest snapshot header of every active feature list",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-snapshots/latest-by-system",
+        "summary": "Latest full snapshot for one list (softwareSystemId query param)",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-snapshots/get",
+        "summary": "One full snapshot by id (id query param)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-list-updates/receive",
+        "summary": "Receive a new-commits note from Code Commit Summaries",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-list-updates/analyze-due",
+        "summary": "Analyze the next received feature list update (scheduler)",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-analysis-exchanges",
+        "summary": "Web app: GET /api/data/feature-list-analysis-exchanges",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-list-analysis-exchanges",
+        "summary": "Web app: POST /api/data/feature-list-analysis-exchanges",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-analysis-exchanges/:id",
+        "summary": "Web app: GET /api/data/feature-list-analysis-exchanges/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-list-analysis-exchanges/:id",
+        "summary": "Web app: PATCH /api/data/feature-list-analysis-exchanges/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-list-analysis-exchanges/:id",
+        "summary": "Web app: DELETE /api/data/feature-list-analysis-exchanges/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-analysis-requests",
+        "summary": "Web app: GET /api/data/feature-list-analysis-requests",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-list-analysis-requests",
+        "summary": "Web app: POST /api/data/feature-list-analysis-requests",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-analysis-requests/:id",
+        "summary": "Web app: GET /api/data/feature-list-analysis-requests/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-list-analysis-requests/:id",
+        "summary": "Web app: PATCH /api/data/feature-list-analysis-requests/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-list-analysis-requests/:id",
+        "summary": "Web app: DELETE /api/data/feature-list-analysis-requests/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-analysis-responses",
+        "summary": "Web app: GET /api/data/feature-list-analysis-responses",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-list-analysis-responses",
+        "summary": "Web app: POST /api/data/feature-list-analysis-responses",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-analysis-responses/:id",
+        "summary": "Web app: GET /api/data/feature-list-analysis-responses/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-list-analysis-responses/:id",
+        "summary": "Web app: PATCH /api/data/feature-list-analysis-responses/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-list-analysis-responses/:id",
+        "summary": "Web app: DELETE /api/data/feature-list-analysis-responses/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-snapshots/by-feature-list",
+        "summary": "Web app: GET /api/data/feature-list-snapshots/by-feature-list",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-list-snapshots/publish",
+        "summary": "Web app: POST /api/data/feature-list-snapshots/publish",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-update-change-commits",
+        "summary": "Web app: GET /api/data/feature-list-update-change-commits",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-list-update-change-commits",
+        "summary": "Web app: POST /api/data/feature-list-update-change-commits",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-update-change-commits/:id",
+        "summary": "Web app: GET /api/data/feature-list-update-change-commits/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-list-update-change-commits/:id",
+        "summary": "Web app: PATCH /api/data/feature-list-update-change-commits/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-list-update-change-commits/:id",
+        "summary": "Web app: DELETE /api/data/feature-list-update-change-commits/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-update-change-repos",
+        "summary": "Web app: GET /api/data/feature-list-update-change-repos",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-list-update-change-repos",
+        "summary": "Web app: POST /api/data/feature-list-update-change-repos",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-update-change-repos/:id",
+        "summary": "Web app: GET /api/data/feature-list-update-change-repos/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-list-update-change-repos/:id",
+        "summary": "Web app: PATCH /api/data/feature-list-update-change-repos/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-list-update-change-repos/:id",
+        "summary": "Web app: DELETE /api/data/feature-list-update-change-repos/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-update-change-steps",
+        "summary": "Web app: GET /api/data/feature-list-update-change-steps",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-list-update-change-steps",
+        "summary": "Web app: POST /api/data/feature-list-update-change-steps",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-update-change-steps/:id",
+        "summary": "Web app: GET /api/data/feature-list-update-change-steps/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-list-update-change-steps/:id",
+        "summary": "Web app: PATCH /api/data/feature-list-update-change-steps/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-list-update-change-steps/:id",
+        "summary": "Web app: DELETE /api/data/feature-list-update-change-steps/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-update-changes",
+        "summary": "Web app: GET /api/data/feature-list-update-changes",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-list-update-changes",
+        "summary": "Web app: POST /api/data/feature-list-update-changes",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-update-changes/:id",
+        "summary": "Web app: GET /api/data/feature-list-update-changes/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-list-update-changes/:id",
+        "summary": "Web app: PATCH /api/data/feature-list-update-changes/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-list-update-changes/:id",
+        "summary": "Web app: DELETE /api/data/feature-list-update-changes/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-update-commit-files",
+        "summary": "Web app: GET /api/data/feature-list-update-commit-files",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-list-update-commit-files",
+        "summary": "Web app: POST /api/data/feature-list-update-commit-files",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-update-commit-files/:id",
+        "summary": "Web app: GET /api/data/feature-list-update-commit-files/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-list-update-commit-files/:id",
+        "summary": "Web app: PATCH /api/data/feature-list-update-commit-files/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-list-update-commit-files/:id",
+        "summary": "Web app: DELETE /api/data/feature-list-update-commit-files/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-update-commits",
+        "summary": "Web app: GET /api/data/feature-list-update-commits",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-list-update-commits",
+        "summary": "Web app: POST /api/data/feature-list-update-commits",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-update-commits/:id",
+        "summary": "Web app: GET /api/data/feature-list-update-commits/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-list-update-commits/:id",
+        "summary": "Web app: PATCH /api/data/feature-list-update-commits/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-list-update-commits/:id",
+        "summary": "Web app: DELETE /api/data/feature-list-update-commits/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-updates",
+        "summary": "Web app: GET /api/data/feature-list-updates",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-list-updates",
+        "summary": "Web app: POST /api/data/feature-list-updates",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-updates/:id",
+        "summary": "Web app: GET /api/data/feature-list-updates/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-list-updates/:id",
+        "summary": "Web app: PATCH /api/data/feature-list-updates/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-list-updates/:id",
+        "summary": "Web app: DELETE /api/data/feature-list-updates/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-updates/review",
+        "summary": "Web app: GET /api/data/feature-list-updates/review",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-list-updates/review-change",
+        "summary": "Web app: POST /api/data/feature-list-updates/review-change",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-list-updates/review-inbox",
+        "summary": "Web app: GET /api/data/feature-list-updates/review-inbox",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-lists",
+        "summary": "Web app: GET /api/data/feature-lists",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-lists",
+        "summary": "Web app: POST /api/data/feature-lists",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-lists/:id",
+        "summary": "Web app: GET /api/data/feature-lists/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-lists/:id",
+        "summary": "Web app: PATCH /api/data/feature-lists/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-lists/:id",
+        "summary": "Web app: DELETE /api/data/feature-lists/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-repos",
+        "summary": "Web app: GET /api/data/feature-repos",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-repos",
+        "summary": "Web app: POST /api/data/feature-repos",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-repos/:id",
+        "summary": "Web app: GET /api/data/feature-repos/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-repos/:id",
+        "summary": "Web app: PATCH /api/data/feature-repos/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-repos/:id",
+        "summary": "Web app: DELETE /api/data/feature-repos/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-revision-steps",
+        "summary": "Web app: GET /api/data/feature-revision-steps",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-revision-steps",
+        "summary": "Web app: POST /api/data/feature-revision-steps",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-revision-steps/:id",
+        "summary": "Web app: GET /api/data/feature-revision-steps/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-revision-steps/:id",
+        "summary": "Web app: PATCH /api/data/feature-revision-steps/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-revision-steps/:id",
+        "summary": "Web app: DELETE /api/data/feature-revision-steps/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-revisions",
+        "summary": "Web app: GET /api/data/feature-revisions",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-revisions",
+        "summary": "Web app: POST /api/data/feature-revisions",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-revisions/:id",
+        "summary": "Web app: GET /api/data/feature-revisions/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-revisions/:id",
+        "summary": "Web app: PATCH /api/data/feature-revisions/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-revisions/:id",
+        "summary": "Web app: DELETE /api/data/feature-revisions/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-steps",
+        "summary": "Web app: GET /api/data/feature-steps",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-steps",
+        "summary": "Web app: POST /api/data/feature-steps",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feature-steps/:id",
+        "summary": "Web app: GET /api/data/feature-steps/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/feature-steps/:id",
+        "summary": "Web app: PATCH /api/data/feature-steps/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/feature-steps/:id",
+        "summary": "Web app: DELETE /api/data/feature-steps/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/features",
+        "summary": "Web app: GET /api/data/features",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/features",
+        "summary": "Web app: POST /api/data/features",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/features/:id",
+        "summary": "Web app: GET /api/data/features/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/features/:id",
+        "summary": "Web app: PATCH /api/data/features/:id",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/features/:id",
+        "summary": "Web app: DELETE /api/data/features/:id",
+        "appToApp": false
+      }
+    ],
+    "finances-manager": [
+      {
+        "method": "GET",
+        "path": "/api/storage/health",
+        "summary": "Storage liveness",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/meta",
+        "summary": "Table counts",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/storage/v1/invoke",
+        "summary": "Canonical data invoke",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/crm/customers",
+        "summary": "CRM customers list",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/crm/customers/:id",
+        "summary": "CRM customer by id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/crm/customer-contacts",
+        "summary": "CRM customer contacts",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/customer-retainers",
+        "summary": "List customer retainers",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/customer-retainers",
+        "summary": "Create customer retainer",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/customer-retainers/:id",
+        "summary": "Update customer retainer",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/customer-retainers/:id",
+        "summary": "Delete customer retainer",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/retainer-payments",
+        "summary": "List retainer payments",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/retainer-payments",
+        "summary": "Create retainer payment",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/retainer-payments/:id",
+        "summary": "Update retainer payment",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/retainer-payments/:id",
+        "summary": "Delete retainer payment",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/subscriptions",
+        "summary": "List subscriptions",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/subscriptions",
+        "summary": "Create subscription",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/subscriptions/:id",
+        "summary": "Update subscription",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/subscriptions/:id",
+        "summary": "Delete subscription",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/external-software",
+        "summary": "List external software",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/external-software",
+        "summary": "Create external software",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/external-software/:id",
+        "summary": "Update external software",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/external-software/:id",
+        "summary": "Delete external software",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/import-from-supabase",
+        "summary": "Import finances rows from Supabase into on-device Postgres",
+        "appToApp": false
+      }
+    ],
+    "make-it-sound-like-me": [
+      {
+        "method": "GET",
+        "path": "/api/storage/health",
+        "summary": "MISLM storage liveness",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/meta",
+        "summary": "MISLM storage table counts",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/storage/v1/invoke",
+        "summary": "MISLM storage canonical invoke",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/external/voice-guide",
+        "summary": "GET /api/external/voice-guide — voice guide prompt text for an audience type",
+        "appToApp": true
+      }
+    ],
+    "my-business-context": [
+      {
+        "method": "GET",
+        "path": "/api/storage/health",
+        "summary": "Storage liveness",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/meta",
+        "summary": "Table counts (storage secret)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/storage/v1/invoke",
+        "summary": "Storage operation invoke",
+        "appToApp": false
+      }
+    ],
+    "my-fundraise": [
+      {
+        "method": "GET",
+        "path": "/api/storage/health",
+        "summary": "Storage liveness",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/meta",
+        "summary": "Table counts",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/storage/v1/invoke",
+        "summary": "Canonical data invoke",
+        "appToApp": false
+      }
+    ],
+    "my-gmail-manager": [
+      {
+        "method": "GET",
+        "path": "/api/storage/health",
+        "summary": "Storage liveness (public on storage)",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/meta",
+        "summary": "Table counts (storage secret injected)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/storage/v1/invoke",
+        "summary": "Canonical data-layer invoke (storage secret injected)",
+        "appToApp": false
+      }
+    ],
+    "my-health": [
+      {
+        "method": "GET",
+        "path": "/api/storage/health",
+        "summary": "Storage liveness",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/meta",
+        "summary": "Table counts (storage secret)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/storage/v1/invoke",
+        "summary": "Storage operation invoke",
+        "appToApp": false
+      }
+    ],
+    "my-ops-tracker": [
+      {
+        "method": "GET",
+        "path": "/api/storage/health",
+        "summary": "Storage liveness",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/meta",
+        "summary": "Table counts",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/storage/v1/invoke",
+        "summary": "Canonical data invoke",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/customers",
+        "summary": "List mirrored CRM customers",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/projects",
+        "summary": "List mirrored CRM projects",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/brain-dump-ai-exchanges/extract",
+        "summary": "GET /api/data/brain-dump-ai-exchanges/extract",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/brain-dump-ai-exchanges/reconcile",
+        "summary": "GET /api/data/brain-dump-ai-exchanges/reconcile",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/brain-dump-ai-exchanges/route",
+        "summary": "GET /api/data/brain-dump-ai-exchanges/route",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/brain-dump-applies",
+        "summary": "GET /api/data/brain-dump-applies",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/brain-dump-run-events",
+        "summary": "GET /api/data/brain-dump-run-events",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/brain-dump-run-items",
+        "summary": "GET /api/data/brain-dump-run-items",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/brain-dump-run-items/:id",
+        "summary": "PATCH /api/data/brain-dump-run-items/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/brain-dumps",
+        "summary": "GET /api/data/brain-dumps",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/brain-dumps/:id",
+        "summary": "GET /api/data/brain-dumps/:id",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/brain-dumps/:id/apply",
+        "summary": "POST /api/data/brain-dumps/:id/apply",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/brain-dumps/analyze",
+        "summary": "POST /api/data/brain-dumps/analyze",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/code-commit-import/apply",
+        "summary": "POST /api/data/code-commit-import/apply",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/code-commit-import/preview",
+        "summary": "GET /api/data/code-commit-import/preview",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/code-control-ticket-build-repos",
+        "summary": "GET /api/data/code-control-ticket-build-repos",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/code-control-ticket-builds",
+        "summary": "GET /api/data/code-control-ticket-builds",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/customer-contacts",
+        "summary": "GET /api/data/customer-contacts",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/customer-contacts",
+        "summary": "POST /api/data/customer-contacts",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/customer-contacts/:id",
+        "summary": "DELETE /api/data/customer-contacts/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/customer-contacts/:id",
+        "summary": "PATCH /api/data/customer-contacts/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/customers",
+        "summary": "GET /api/data/customers",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/customers",
+        "summary": "POST /api/data/customers",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/customers/:customerId",
+        "summary": "DELETE /api/data/customers/:customerId",
+        "appToApp": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/customers/:customerId",
+        "summary": "GET /api/data/customers/:customerId",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/customers/:customerId",
+        "summary": "PATCH /api/data/customers/:customerId",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/internal-projects",
+        "summary": "GET /api/data/internal-projects",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/internal-projects/:id/ensure-tracking-project",
+        "summary": "POST /api/data/internal-projects/:id/ensure-tracking-project",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/internal-projects/:id/refresh-description",
+        "summary": "POST /api/data/internal-projects/:id/refresh-description",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-google-documents",
+        "summary": "GET /api/data/project-google-documents",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/project-google-documents",
+        "summary": "POST /api/data/project-google-documents",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/project-google-documents/:id",
+        "summary": "DELETE /api/data/project-google-documents/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/project-google-documents/:id",
+        "summary": "PATCH /api/data/project-google-documents/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-note-estimate-drafts",
+        "summary": "GET /api/data/project-note-estimate-drafts",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/project-note-estimate-drafts",
+        "summary": "POST /api/data/project-note-estimate-drafts",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-note-estimate-drafts/:id",
+        "summary": "GET /api/data/project-note-estimate-drafts/:id",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/project-note-estimate-drafts/:id/apply",
+        "summary": "POST /api/data/project-note-estimate-drafts/:id/apply",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-note-estimate-line-items",
+        "summary": "GET /api/data/project-note-estimate-line-items",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/project-note-estimate-line-items/:id",
+        "summary": "PATCH /api/data/project-note-estimate-line-items/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-note-estimates",
+        "summary": "GET /api/data/project-note-estimates",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-notes",
+        "summary": "GET /api/data/project-notes",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/project-notes",
+        "summary": "POST /api/data/project-notes",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/project-notes/:id",
+        "summary": "DELETE /api/data/project-notes/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-notes/:id",
+        "summary": "GET /api/data/project-notes/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/project-notes/:id",
+        "summary": "PATCH /api/data/project-notes/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-payments",
+        "summary": "GET /api/data/project-payments",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/project-payments",
+        "summary": "POST /api/data/project-payments",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/project-payments/:id",
+        "summary": "DELETE /api/data/project-payments/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/project-payments/:id",
+        "summary": "PATCH /api/data/project-payments/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-repos",
+        "summary": "GET /api/data/project-repos",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/project-repos",
+        "summary": "POST /api/data/project-repos",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/project-repos/:id",
+        "summary": "DELETE /api/data/project-repos/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/project-repos/:id",
+        "summary": "PATCH /api/data/project-repos/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/projects",
+        "summary": "GET /api/data/projects",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/projects",
+        "summary": "POST /api/data/projects",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/projects/:id",
+        "summary": "DELETE /api/data/projects/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/projects/:id",
+        "summary": "GET /api/data/projects/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PUT",
+        "path": "/api/data/projects/:id",
+        "summary": "PUT /api/data/projects/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/projects/:id/monitoring",
+        "summary": "GET /api/data/projects/:id/monitoring",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/projects/:id/monitoring/issues",
+        "summary": "GET /api/data/projects/:id/monitoring/issues",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/projects/:id/monitoring/issues/:issueId/events",
+        "summary": "GET /api/data/projects/:id/monitoring/issues/:issueId/events",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/ticket-research-ai-exchanges",
+        "summary": "GET /api/data/ticket-research-ai-exchanges",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/ticket-research-parts",
+        "summary": "GET /api/data/ticket-research-parts",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/ticket-research-runs",
+        "summary": "GET /api/data/ticket-research-runs",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/ticket-research-runs",
+        "summary": "POST /api/data/ticket-research-runs",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/ticket-research-runs/:id",
+        "summary": "GET /api/data/ticket-research-runs/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/tickets",
+        "summary": "GET /api/data/tickets",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/tickets",
+        "summary": "POST /api/data/tickets",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/tickets/:id",
+        "summary": "DELETE /api/data/tickets/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PUT",
+        "path": "/api/data/tickets/:id",
+        "summary": "PUT /api/data/tickets/:id",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/tickets/extract-from-text",
+        "summary": "POST /api/data/tickets/extract-from-text",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/time-entries",
+        "summary": "GET /api/data/time-entries",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/time-entries",
+        "summary": "POST /api/data/time-entries",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/time-entries/:id",
+        "summary": "DELETE /api/data/time-entries/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PUT",
+        "path": "/api/data/time-entries/:id",
+        "summary": "PUT /api/data/time-entries/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/users",
+        "summary": "GET /api/data/users",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/users",
+        "summary": "POST /api/data/users",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/users/:id",
+        "summary": "DELETE /api/data/users/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/users/:id",
+        "summary": "GET /api/data/users/:id",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/users/:id",
+        "summary": "PATCH /api/data/users/:id",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/google-sheet-snapshots/download",
+        "summary": "POST /api/google-sheet-snapshots/download",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/google-sheet-snapshots/import",
+        "summary": "POST /api/google-sheet-snapshots/import",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/google-sheet-snapshots/snapshot/:spreadsheetId",
+        "summary": "GET /api/google-sheet-snapshots/snapshot/:spreadsheetId",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/scrapers/facebook-posts/proxy-media",
+        "summary": "GET /api/scrapers/facebook-posts/proxy-media",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/scrapers/facebook-posts/run",
+        "summary": "POST /api/scrapers/facebook-posts/run",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/ticket-agent-runs",
+        "summary": "GET /api/ticket-agent-runs",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/health",
+        "summary": "GET /api/health",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/api-docs.json",
+        "summary": "GET /api/api-docs.json",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/ticket-comments",
+        "summary": "GET /api/data/ticket-comments",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/ticket-comments",
+        "summary": "POST /api/data/ticket-comments",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/external/tickets",
+        "summary": "POST /api/external/tickets",
+        "appToApp": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/external/tickets/:requestId",
+        "summary": "GET /api/external/tickets/:requestId",
+        "appToApp": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/external/tickets/:ticketId/comments",
+        "summary": "POST /api/external/tickets/:ticketId/comments",
+        "appToApp": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-note-estimate-ai-exchanges",
+        "summary": "GET /api/data/project-note-estimate-ai-exchanges",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/external/time-entries",
+        "summary": "POST /api/external/time-entries",
+        "appToApp": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-note-estimate-ai-requests/:id",
+        "summary": "GET /api/data/project-note-estimate-ai-requests/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-note-estimate-ai-responses/:id",
+        "summary": "GET /api/data/project-note-estimate-ai-responses/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-estimates",
+        "summary": "GET /api/data/project-estimates",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/project-notes/:id/summary",
+        "summary": "POST /api/data/project-notes/:id/summary",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-note-summary-ai-exchanges",
+        "summary": "GET /api/data/project-note-summary-ai-exchanges",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-note-summary-ai-requests/:id",
+        "summary": "GET /api/data/project-note-summary-ai-requests/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/project-note-summary-ai-responses/:id",
+        "summary": "GET /api/data/project-note-summary-ai-responses/:id",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/ticket-research-runs/:id/revise",
+        "summary": "POST /api/data/ticket-research-runs/:id/revise",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/ticket-research-revise-ai-exchanges",
+        "summary": "GET /api/data/ticket-research-revise-ai-exchanges",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/code-control-ticket-builds",
+        "summary": "POST /api/data/code-control-ticket-builds",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/code-control-ticket-builds/:id",
+        "summary": "GET /api/data/code-control-ticket-builds/:id",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/code-control-ticket-builds/:id/revise",
+        "summary": "POST /api/data/code-control-ticket-builds/:id/revise",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/code-control-ticket-builds/:id/start",
+        "summary": "POST /api/data/code-control-ticket-builds/:id/start",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/code-control-ticket-build-code-plans",
+        "summary": "GET /api/data/code-control-ticket-build-code-plans",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/code-control-ticket-build-code-plan-repos",
+        "summary": "GET /api/data/code-control-ticket-build-code-plan-repos",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/external/time-entries/from-text",
+        "summary": "POST /api/external/time-entries/from-text",
+        "appToApp": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/external-time-entry-ai-exchanges",
+        "summary": "GET /api/data/external-time-entry-ai-exchanges",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/external-time-entry-ai-requests/:id",
+        "summary": "GET /api/data/external-time-entry-ai-requests/:id",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/external-time-entry-ai-responses/:id",
+        "summary": "GET /api/data/external-time-entry-ai-responses/:id",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/external/tickets/from-update",
+        "summary": "POST /api/external/tickets/from-update",
+        "appToApp": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/brain-dump-ai-exchanges/project",
+        "summary": "GET /api/data/brain-dump-ai-exchanges/project",
+        "appToApp": false
+      }
+    ],
+    "speech-therapy-tracker": [
+      {
+        "method": "GET",
+        "path": "/api/data/therapy-exercises",
+        "summary": "Speech exercises (read-only, for My Health)",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/therapy-exercise-logs",
+        "summary": "Exercise logs (read-only, for My Health)",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feed-logs",
+        "summary": "Tube feed pump snapshots (read-only, for My Health)",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/feed-formulas",
+        "summary": "Feed formulas (read-only, for My Health)",
+        "appToApp": false
+      }
+    ],
+    "status-update-manager": [
+      {
+        "method": "GET",
+        "path": "/api/storage/health",
+        "summary": "Storage liveness",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/meta",
+        "summary": "Table counts (storage secret)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/storage/v1/invoke",
+        "summary": "Storage operation invoke",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/update-actions",
+        "summary": "List update_actions",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/update-actions",
+        "summary": "Create a update-action row",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/update-actions/:id",
+        "summary": "Get one update-action row",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/update-actions/:id",
+        "summary": "Update a update-action row",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/update-actions/:id",
+        "summary": "Delete a update-action row",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/status-updates",
+        "summary": "List status_updates",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/status-updates",
+        "summary": "Create a status-update row",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/status-updates/:id",
+        "summary": "Get one status-update row",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/status-updates/:id",
+        "summary": "Update a status-update row",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/status-updates/:id",
+        "summary": "Delete a status-update row",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/status-update-requests",
+        "summary": "List status_update_requests",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/status-update-requests",
+        "summary": "Create a status-update-request row",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/status-update-requests/:id",
+        "summary": "Get one status-update-request row",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/status-update-requests/:id",
+        "summary": "Update a status-update-request row",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/status-update-requests/:id",
+        "summary": "Delete a status-update-request row",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/status-update-match-requests",
+        "summary": "List status_update_match_requests",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/status-update-match-requests",
+        "summary": "Create a status-update-match-request row",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/status-update-match-requests/:id",
+        "summary": "Get one status-update-match-request row",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/status-update-match-requests/:id",
+        "summary": "Update a status-update-match-request row",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/status-update-match-requests/:id",
+        "summary": "Delete a status-update-match-request row",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/status-update-match-responses",
+        "summary": "List status_update_match_responses",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/status-update-match-responses",
+        "summary": "Create a status-update-match-response row",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/status-update-match-responses/:id",
+        "summary": "Get one status-update-match-response row",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/status-update-match-responses/:id",
+        "summary": "Update a status-update-match-response row",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/status-update-match-responses/:id",
+        "summary": "Delete a status-update-match-response row",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/status-update-match-exchanges",
+        "summary": "List status_update_match_exchanges",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/status-update-match-exchanges",
+        "summary": "Create a status-update-match-exchange row",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/data/status-update-match-exchanges/:id",
+        "summary": "Get one status-update-match-exchange row",
+        "appToApp": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/data/status-update-match-exchanges/:id",
+        "summary": "Update a status-update-match-exchange row",
+        "appToApp": false
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/data/status-update-match-exchanges/:id",
+        "summary": "Delete a status-update-match-exchange row",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/status-update-submissions",
+        "summary": "Submit a status update (AI match + send)",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/status-update-submissions/requests/:id/send",
+        "summary": "Send or retry one status update request",
+        "appToApp": false
+      }
+    ],
+    "twitter-x-manager": [
+      {
+        "method": "GET",
+        "path": "/api/storage/health",
+        "summary": "Storage liveness",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/storage/meta",
+        "summary": "Storage meta",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/storage/v1/invoke",
+        "summary": "Storage invoke",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/x/posts",
+        "summary": "List posted tweets",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/x/posts",
+        "summary": "Create a post",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/x/posts/sync",
+        "summary": "Sync posted tweets",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/x/post-queue",
+        "summary": "List the post queue",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/x/post-queue",
+        "summary": "Enqueue a post",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/integrations/catalog",
+        "summary": "Integration catalog",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/integrations/options",
+        "summary": "Integration options",
+        "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/integrations/run",
+        "summary": "Run an integration",
+        "appToApp": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/external/about-me",
+        "summary": "GET /api/external/about-me — X topics and tendencies for other apps",
+        "appToApp": true
+      }
+    ]
+  }
+}

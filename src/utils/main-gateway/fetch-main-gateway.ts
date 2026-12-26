@@ -66,10 +66,12 @@ export const fetchMainGateway = async <T = unknown>(
     return { ok: false, status: null, data: null, error: `Main gateway unreachable at ${config.gatewayUrl} (${message})`, text: '' };
   }
 
-  const text = (await response.text()).slice(0, TEXT_MAX);
+  // Parse the whole body, then cut only the display copy: the exposed catalog is larger than TEXT_MAX.
+  const body = await response.text();
+  const text = body.slice(0, TEXT_MAX);
   let parsed: unknown = null;
   try {
-    parsed = text ? JSON.parse(text) : null;
+    parsed = body ? JSON.parse(body) : null;
   } catch {
     parsed = null;
   }

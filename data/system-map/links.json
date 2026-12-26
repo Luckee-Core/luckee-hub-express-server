@@ -1,0 +1,317 @@
+{
+  "checkedAgainstCodeOn": "2026-12-25",
+  "links": [
+    {
+      "id": "my-ops-tracker>estimate-and-proposals:app:express",
+      "from": "my-ops-tracker",
+      "to": "estimate-and-proposals",
+      "kind": "app",
+      "via": "express",
+      "endpoints": [
+        "GET /api/data/estimates",
+        "POST /api/data/estimates"
+      ],
+      "sources": [
+        "my-ops-tracker-express-server/src/services/estimates-client/"
+      ]
+    },
+    {
+      "id": "local-scheduler>my-ops-tracker:app:express",
+      "from": "local-scheduler",
+      "to": "my-ops-tracker",
+      "kind": "app",
+      "via": "express",
+      "endpoints": [
+        "POST /api/external/tickets",
+        "GET /api/external/tickets/:requestId",
+        "POST /api/external/tickets/:ticketId/comments"
+      ],
+      "sources": [
+        "local-scheduler-express-server/src/services/ops-tracker/ops-tracker-client.ts"
+      ],
+      "note": "Opens a ticket when a scheduled job fails"
+    },
+    {
+      "id": "twitter-x-manager>make-it-sound-like-me:app:express",
+      "from": "twitter-x-manager",
+      "to": "make-it-sound-like-me",
+      "kind": "app",
+      "via": "express",
+      "endpoints": [
+        "GET /api/external/voice-guide"
+      ],
+      "sources": [
+        "twitterx-manager-express-server/src/services/mislm-voice-guide-client/"
+      ]
+    },
+    {
+      "id": "status-update-manager>my-ops-tracker:app:express",
+      "from": "status-update-manager",
+      "to": "my-ops-tracker",
+      "kind": "app",
+      "via": "express",
+      "endpoints": [
+        "POST /api/external/tickets/from-update",
+        "POST /api/external/time-entries/from-text"
+      ],
+      "sources": [
+        "status-update-manager-express-server/src/services/target-api-client/",
+        "status-update-manager-storage-express-server/migrations/014_log_time_from_text.sql",
+        "status-update-manager-storage-express-server/migrations/015_seed_create_ticket_action.sql"
+      ],
+      "note": "Targets are rows in its update_actions table, so more can be added without a code change"
+    },
+    {
+      "id": "my-ops-tracker>code-control:app:main",
+      "from": "my-ops-tracker",
+      "to": "code-control",
+      "kind": "app",
+      "via": "main",
+      "endpoints": [
+        "POST /api/data/ticket-builds",
+        "GET /api/data/ticket-builds/:id",
+        "POST /api/data/ticket-builds/:id/start",
+        "POST /api/data/ticket-builds/:id/revise",
+        "POST /api/storage/v1/invoke"
+      ],
+      "sources": [
+        "my-ops-tracker-express-server/src/services/code-control-client/"
+      ]
+    },
+    {
+      "id": "code-control>my-ops-tracker:app:main",
+      "from": "code-control",
+      "to": "my-ops-tracker",
+      "kind": "app",
+      "via": "main",
+      "endpoints": [
+        "GET /api/storage/customers",
+        "GET /api/storage/projects",
+        "POST /api/storage/v1/invoke"
+      ],
+      "sources": [
+        "code-control-express-server/src/services/ops-tracker-client/"
+      ]
+    },
+    {
+      "id": "code-control>my-ops-tracker:app:express",
+      "from": "code-control",
+      "to": "my-ops-tracker",
+      "kind": "app",
+      "via": "express",
+      "endpoints": [
+        "DELETE /api/data/customers/:customerId"
+      ],
+      "sources": [
+        "code-control-express-server/src/services/ops-tracker-client/request-ops-tracker-delete-customer.ts"
+      ]
+    },
+    {
+      "id": "code-commit-summaries>code-control:app:main",
+      "from": "code-commit-summaries",
+      "to": "code-control",
+      "kind": "app",
+      "via": "main",
+      "endpoints": [
+        "POST /api/storage/v1/invoke"
+      ],
+      "sources": [
+        "code-commit-summaries-express-server/src/services/studio-gateway-client/request-code-control-invoke.ts"
+      ]
+    },
+    {
+      "id": "code-commit-summaries>my-ops-tracker:app:main",
+      "from": "code-commit-summaries",
+      "to": "my-ops-tracker",
+      "kind": "app",
+      "via": "main",
+      "endpoints": [
+        "GET /api/storage/customers"
+      ],
+      "sources": [
+        "code-commit-summaries-express-server/src/services/studio-gateway-client/request-ops-customers-list.ts"
+      ]
+    },
+    {
+      "id": "code-commit-summaries>feature-list-manager:app:main",
+      "from": "code-commit-summaries",
+      "to": "feature-list-manager",
+      "kind": "app",
+      "via": "main",
+      "endpoints": [
+        "GET /api/data/feature-list-snapshots/latest",
+        "GET /api/data/feature-list-snapshots/get",
+        "POST /api/data/feature-list-updates/receive"
+      ],
+      "sources": [
+        "code-commit-summaries-express-server/src/services/studio-gateway-client/request-feature-list-snapshots.ts",
+        "code-commit-summaries-express-server/src/services/studio-gateway-client/request-feature-list-update-receive.ts"
+      ]
+    },
+    {
+      "id": "code-review-agents>code-control:app:main",
+      "from": "code-review-agents",
+      "to": "code-control",
+      "kind": "app",
+      "via": "main",
+      "endpoints": [
+        "POST /api/storage/v1/invoke",
+        "POST /api/data/conventions/ai-context/snapshots"
+      ],
+      "sources": [
+        "code-review-agents-express-server/src/services/code-control-client/"
+      ]
+    },
+    {
+      "id": "estimate-and-proposals>my-ops-tracker:app:main",
+      "from": "estimate-and-proposals",
+      "to": "my-ops-tracker",
+      "kind": "app",
+      "via": "main",
+      "endpoints": [
+        "GET /api/storage/customers",
+        "GET /api/storage/projects",
+        "POST /api/storage/v1/invoke"
+      ],
+      "sources": [
+        "estimate-and-proposals-express-server/src/services/ops-tracker-client/"
+      ]
+    },
+    {
+      "id": "finances-manager>my-ops-tracker:app:main",
+      "from": "finances-manager",
+      "to": "my-ops-tracker",
+      "kind": "app",
+      "via": "main",
+      "endpoints": [
+        "GET /api/storage/customers",
+        "GET /api/storage/projects",
+        "POST /api/storage/v1/invoke"
+      ],
+      "sources": [
+        "finances-manager-express-server/src/services/ops-tracker-client/"
+      ]
+    },
+    {
+      "id": "my-health>speech-therapy-tracker:app:main",
+      "from": "my-health",
+      "to": "speech-therapy-tracker",
+      "kind": "app",
+      "via": "main",
+      "endpoints": [
+        "GET /api/data/therapy-exercises",
+        "GET /api/data/therapy-exercise-logs",
+        "GET /api/data/feed-logs",
+        "GET /api/data/feed-formulas"
+      ],
+      "sources": [
+        "my-health-open-source-express-server/src/services/speech-read-client/"
+      ]
+    },
+    {
+      "id": "luckee-hub>code-control:app:main",
+      "from": "luckee-hub",
+      "to": "code-control",
+      "kind": "app",
+      "via": "main",
+      "endpoints": [
+        "POST /api/storage/v1/invoke"
+      ],
+      "sources": [
+        "luckee-hub-express-server/src/utils/code-control/"
+      ],
+      "note": "Reads the project list"
+    },
+    {
+      "id": "local-scheduler>philly-ai-consulting:manages:direct",
+      "from": "local-scheduler",
+      "to": "philly-ai-consulting",
+      "kind": "manages",
+      "via": "direct",
+      "endpoints": [
+        "POST /api/cron/process-lead-contact-email-queue"
+      ],
+      "sources": [
+        "local-scheduler-express-server/data/tasks.registry.json"
+      ],
+      "note": "1 scheduled job"
+    },
+    {
+      "id": "local-scheduler>my-gmail-manager:manages:direct",
+      "from": "local-scheduler",
+      "to": "my-gmail-manager",
+      "kind": "manages",
+      "via": "direct",
+      "endpoints": [
+        "POST /api/gmail/jobs/morning-inbox",
+        "POST /api/gmail/jobs/process-ai-queue",
+        "POST /api/gmail/jobs/brief-inbox-if-ready",
+        "POST /api/gmail/jobs/marked-delete-backlog",
+        "POST /api/gmail/jobs/process-deletion-queue",
+        "POST /api/gmail/jobs/flag-recent-todos"
+      ],
+      "sources": [
+        "local-scheduler-express-server/data/tasks.registry.json"
+      ],
+      "note": "7 scheduled jobs"
+    },
+    {
+      "id": "local-scheduler>city-nonprofits:manages:direct",
+      "from": "local-scheduler",
+      "to": "city-nonprofits",
+      "kind": "manages",
+      "via": "direct",
+      "endpoints": [
+        "POST /api/newsletter/digest/enqueue",
+        "POST /api/newsletter/digest/process-due"
+      ],
+      "sources": [
+        "local-scheduler-express-server/data/tasks.registry.json"
+      ],
+      "note": "2 scheduled jobs"
+    },
+    {
+      "id": "local-scheduler>on-device-dispatcher:manages:direct",
+      "from": "local-scheduler",
+      "to": "on-device-dispatcher",
+      "kind": "manages",
+      "via": "direct",
+      "endpoints": [
+        "POST /api/dispatcher/jobs/shutdown-idle-workers"
+      ],
+      "sources": [
+        "local-scheduler-express-server/data/tasks.registry.json"
+      ],
+      "note": "1 scheduled job"
+    },
+    {
+      "id": "local-scheduler>code-commit-summaries:manages:direct",
+      "from": "local-scheduler",
+      "to": "code-commit-summaries",
+      "kind": "manages",
+      "via": "direct",
+      "endpoints": [
+        "POST /api/cron/project-progress/enqueue",
+        "POST /api/cron/project-progress/process-due"
+      ],
+      "sources": [
+        "local-scheduler-express-server/data/tasks.registry.json"
+      ],
+      "note": "2 scheduled jobs"
+    },
+    {
+      "id": "local-scheduler>feature-list-manager:manages:main",
+      "from": "local-scheduler",
+      "to": "feature-list-manager",
+      "kind": "manages",
+      "via": "main",
+      "endpoints": [
+        "POST /api/data/feature-list-updates/analyze-due"
+      ],
+      "sources": [
+        "local-scheduler-express-server/data/tasks.registry.json"
+      ],
+      "note": "1 scheduled job (off by default)"
+    }
+  ]
+}

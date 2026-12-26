@@ -145,9 +145,29 @@ const restrictToHubCatalog = (
   return { entries: nextEntries, warningsByProjectId: nextWarnings };
 };
 
-export const loadProjectCatalog = async (hubRoot?: string): Promise<LoadedProjectCatalog> => {
+export type LoadProjectCatalogOptions = {
+  /** Use the last saved Code Control catalog when there is one, so nothing on the studio is called (ADR 042). */
+  preferCache?: boolean;
+};
+
+export const loadProjectCatalog = async (
+  hubRoot?: string,
+  options: LoadProjectCatalogOptions = {},
+): Promise<LoadedProjectCatalog> => {
   const root = hubRoot ?? path.resolve(__dirname, '../../..');
   ensureRegistryMigrated(root);
+
+  if (options.preferCache) {
+    const saved = readProjectCatalogCache(root);
+    if (saved && saved.entries.length > 0) {
+      const restricted = restrictToHubCatalog(root, saved.entries, saved.warningsByProjectId);
+      return {
+        ...restricted,
+        entries: fillEmptyReposFromLocal(root, fillMissingHubCatalogEntries(root, restricted.entries)),
+        catalogSource: 'cache',
+      };
+    }
+  }
 
   try {
     const loaded = await loadFromCodeControl(root);

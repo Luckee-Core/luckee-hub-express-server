@@ -1,0 +1,24 @@
+{
+  "mainProjectIds": [
+    "app-store-manager",
+    "code-commit-summaries",
+    "code-control",
+    "code-review-agents",
+    "conventions-manager",
+    "estimate-and-proposals",
+    "feature-list-manager",
+    "innertube",
+    "mac-manager",
+    "make-it-sound-like-me",
+    "my-business-context",
+    "my-gmail-manager",
+    "my-local-postgres",
+    "my-ops-tracker",
+    "my-vercel-analytics",
+    "status-update-manager"
+  ],
+  "outsideHub": [
+    { "id": "philly-ai-consulting", "name": "Philly AI Consulting" },
+    { "id": "city-nonprofits", "name": "City Nonprofits" }
+  ]
+}

@@ -52,6 +52,9 @@ const RULES: RouteRule[] = [
   },
   { method: 'GET', pattern: /^\/api\/launcher\/jobs\/[^/]+$/, kind: 'job-status', label: () => 'Job status' },
   { method: 'GET', pattern: /^\/api\/system-metrics\/?$/, kind: 'metrics', label: () => 'System metrics' },
+  { method: 'GET', pattern: /^\/api\/system-map\/?$/, kind: 'other', label: () => 'System map' },
+  { method: 'GET', pattern: /^\/api\/system-map\/layout$/, kind: 'other', label: () => 'System map layout' },
+  { method: 'PUT', pattern: /^\/api\/system-map\/layout$/, kind: 'other', label: () => 'Save system map layout' },
   {
     method: 'POST',
     pattern: /^\/api\/code-control\/software-systems\/([^/]+)\/import$/,
