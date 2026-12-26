@@ -49,6 +49,18 @@
         "path": "/api/projects/portfolio-progress/latest",
         "summary": "Latest completed portfolio progress summary (softwareSystemId query param)",
         "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/cron/project-progress/enqueue",
+        "summary": "Scheduled job (local scheduler)",
+        "appToApp": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/cron/project-progress/process-due",
+        "summary": "Scheduled job (local scheduler)",
+        "appToApp": true
       }
     ],
     "code-control": [
@@ -326,7 +338,7 @@
         "method": "POST",
         "path": "/api/data/feature-list-updates/analyze-due",
         "summary": "Analyze the next received feature list update (scheduler)",
-        "appToApp": false
+        "appToApp": true
       },
       {
         "method": "GET",
@@ -837,6 +849,12 @@
         "path": "/api/data/features/:id",
         "summary": "Web app: DELETE /api/data/features/:id",
         "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/data/feature-demos/cleanup",
+        "summary": "Scheduled job (local scheduler)",
+        "appToApp": true
       }
     ],
     "finances-manager": [
@@ -1063,6 +1081,42 @@
         "path": "/api/storage/v1/invoke",
         "summary": "Canonical data-layer invoke (storage secret injected)",
         "appToApp": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/gmail/jobs/morning-inbox",
+        "summary": "Scheduled job (local scheduler)",
+        "appToApp": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/gmail/jobs/process-ai-queue",
+        "summary": "Scheduled job (local scheduler)",
+        "appToApp": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/gmail/jobs/brief-inbox-if-ready",
+        "summary": "Scheduled job (local scheduler)",
+        "appToApp": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/gmail/jobs/marked-delete-backlog",
+        "summary": "Scheduled job (local scheduler)",
+        "appToApp": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/gmail/jobs/process-deletion-queue",
+        "summary": "Scheduled job (local scheduler)",
+        "appToApp": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/gmail/jobs/flag-recent-todos",
+        "summary": "Scheduled job (local scheduler)",
+        "appToApp": true
       }
     ],
     "my-health": [
@@ -2110,6 +2164,24 @@
         "method": "GET",
         "path": "/api/external/about-me",
         "summary": "GET /api/external/about-me — X topics and tendencies for other apps",
+        "appToApp": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/x/jobs/nightly-activity",
+        "summary": "Scheduled job (local scheduler)",
+        "appToApp": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/x/jobs/sunday-topic-search",
+        "summary": "Scheduled job (local scheduler)",
+        "appToApp": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/x/jobs/backfill-activity",
+        "summary": "Scheduled job (local scheduler)",
         "appToApp": true
       }
     ]

@@ -237,11 +237,11 @@
       "note": "1 scheduled job"
     },
     {
-      "id": "local-scheduler>my-gmail-manager:manages:direct",
+      "id": "local-scheduler>my-gmail-manager:app:express",
       "from": "local-scheduler",
       "to": "my-gmail-manager",
-      "kind": "manages",
-      "via": "direct",
+      "kind": "app",
+      "via": "express",
       "endpoints": [
         "POST /api/gmail/jobs/morning-inbox",
         "POST /api/gmail/jobs/process-ai-queue",
@@ -285,11 +285,11 @@
       "note": "1 scheduled job"
     },
     {
-      "id": "local-scheduler>code-commit-summaries:manages:direct",
+      "id": "local-scheduler>code-commit-summaries:app:express",
       "from": "local-scheduler",
       "to": "code-commit-summaries",
-      "kind": "manages",
-      "via": "direct",
+      "kind": "app",
+      "via": "express",
       "endpoints": [
         "POST /api/cron/project-progress/enqueue",
         "POST /api/cron/project-progress/process-due"
@@ -300,18 +300,35 @@
       "note": "2 scheduled jobs"
     },
     {
-      "id": "local-scheduler>feature-list-manager:manages:main",
+      "id": "local-scheduler>twitter-x-manager:app:express",
       "from": "local-scheduler",
-      "to": "feature-list-manager",
-      "kind": "manages",
-      "via": "main",
+      "to": "twitter-x-manager",
+      "kind": "app",
+      "via": "express",
       "endpoints": [
-        "POST /api/data/feature-list-updates/analyze-due"
+        "POST /api/x/jobs/nightly-activity",
+        "POST /api/x/jobs/sunday-topic-search",
+        "POST /api/x/jobs/backfill-activity"
       ],
       "sources": [
         "local-scheduler-express-server/data/tasks.registry.json"
       ],
-      "note": "1 scheduled job (off by default)"
+      "note": "3 scheduled jobs (1 off by default)"
+    },
+    {
+      "id": "local-scheduler>feature-list-manager:app:express",
+      "from": "local-scheduler",
+      "to": "feature-list-manager",
+      "kind": "app",
+      "via": "express",
+      "endpoints": [
+        "POST /api/data/feature-list-updates/analyze-due",
+        "POST /api/data/feature-demos/cleanup"
+      ],
+      "sources": [
+        "local-scheduler-express-server/data/tasks.registry.json"
+      ],
+      "note": "2 scheduled jobs (off by default)"
     }
   ]
 }
