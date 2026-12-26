@@ -133,11 +133,11 @@
       ]
     },
     {
-      "id": "code-commit-summaries>feature-list-manager:app:main",
+      "id": "code-commit-summaries>feature-list-manager:app:express",
       "from": "code-commit-summaries",
       "to": "feature-list-manager",
       "kind": "app",
-      "via": "main",
+      "via": "express",
       "endpoints": [
         "GET /api/data/feature-list-snapshots/latest",
         "GET /api/data/feature-list-snapshots/get",

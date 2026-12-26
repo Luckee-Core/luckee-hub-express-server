@@ -314,7 +314,7 @@
         "method": "GET",
         "path": "/api/data/feature-list-snapshots/latest",
         "summary": "Latest snapshot header of every active feature list",
-        "appToApp": false
+        "appToApp": true
       },
       {
         "method": "GET",
@@ -326,13 +326,13 @@
         "method": "GET",
         "path": "/api/data/feature-list-snapshots/get",
         "summary": "One full snapshot by id (id query param)",
-        "appToApp": false
+        "appToApp": true
       },
       {
         "method": "POST",
         "path": "/api/data/feature-list-updates/receive",
         "summary": "Receive a new-commits note from Code Commit Summaries",
-        "appToApp": false
+        "appToApp": true
       },
       {
         "method": "POST",
